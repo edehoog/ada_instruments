@@ -12,7 +12,6 @@ with open("README.md", "r") as fh:
 
 INSTALL_REQUIRES = [
     'numpy',
-    'pillow',
 ]
 
 EXTRA_REQUIRES = {
