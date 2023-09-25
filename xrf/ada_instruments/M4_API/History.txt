@@ -1,0 +1,15 @@
+History
+-----------------------
+
+2.2.0.2685
+
+NEW FUNCTION
+	int32 SetActiveDetectors(unsigned int CID, int SPU, const unsigned int Detectors)
+	int32 GetActiveDetectors(unsigned int CID, int SPU, const unsigned int& Detectors)
+		// SPU : Spectrometer (starts with 1)
+		// Detectors: Flag for active=1 or not active=0
+	
+	int32 XRaySetActiveTube(unsigned int CID, int Tube)
+	int32 XRayGetActiveTube(unsigned int CID, int& Tube)
+	int32 HyMapStartwMeander(unsigned __int32 CID, __int32 SPU, double Left, double Top, double Right, double Bottom, unsigned __int32 PointCountX, double PointTime, bool Meander);
+		// Meander: defines if Meander or not
