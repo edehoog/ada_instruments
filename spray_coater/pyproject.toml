@@ -1,0 +1,16 @@
+# ada_instruments-spray_coater/pyproject.toml
+
+[build-system]
+requires = ["setuptools", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ada_instruments"]
+namespaces = true
+
+[project]
+name = "ada_instruments-spray_coater"
+version = "1.0.0"
+description = "Instruments for the Ada project"
+license = { text = "Berlinguette Lab Software License Agreement" }
