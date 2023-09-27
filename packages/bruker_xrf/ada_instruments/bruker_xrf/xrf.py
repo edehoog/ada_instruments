@@ -8,7 +8,8 @@ import logging
 import time
 import json
 import math
-from ada_tools.bruker_xrf.arduino_controller import ArduinoController
+from ada_instruments.bruker_xrf.arduino_controller import ArduinoController
+
 logger = logging.getLogger(__name__)
 
 DIR = os.path.dirname(os.path.abspath(__file__))
