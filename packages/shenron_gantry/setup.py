@@ -1,6 +1,6 @@
 from setuptools import setup
 
-PACKAGE = 'template'
+PACKAGE = 'shenron_gantry'  # change this to match package name
 NAME = f'ada_instruments.{PACKAGE}'
 
 about = {}
@@ -11,6 +11,8 @@ with open("README.md", "r") as fh:
     DESCRIPTION = fh.read()
 
 INSTALL_REQUIRES = [
+    'zaber-motion',
+    'numpy',
 ]
 
 EXTRA_REQUIRES = {
