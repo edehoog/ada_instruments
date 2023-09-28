@@ -117,7 +117,19 @@ class GantryStationController:
         return motors
 
     def go_to(self, pose):
+        pose = {
+            "x": pose[0],
+            "y": pose[1],
+            "z": pose[2],
+            "x_rot": pose[3],
+            "y_rot": pose[4],
+            "z_rot": pose[5],
+        }
         self._go_to(pose)
+
+    def get_current_pose(self):
+        return [self.controller.curr.pose.x("mm"), self.controller.curr.pose.y("mm"), self.controller.curr.pose.z("mm"),
+                self.controller.curr.pose.x_rot("deg"), self.controller.curr.pose.y_rot("deg"), self.controller.curr.pose.z_rot("deg")]
 
     def _go_to(self, new_pose):
         """
