@@ -26,7 +26,7 @@ setup(
     version=about["__version__"],
     install_requires=INSTALL_REQUIRES,
     extra_requires=EXTRA_REQUIRES,
-    namespace_packages=['ada_instruments'],
+    # namespace_packages=['ada_instruments'],
     packages=PACKAGES,
     # package_data={'': ['M4_API/Bruker.API.M464.dll']},
     zip_safe=False,
