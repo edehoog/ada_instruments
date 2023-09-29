@@ -8,10 +8,7 @@ from ada_instruments.shenron_gantry.gantry_controller.motor_controller import Mo
 from ada_instruments.shenron_gantry.gantry_controller import Gantry
 from .shenron_config import shenron_config
 
-from .gantry_station_parameters import speeds, poses, acceleration
-import copy
-import os
-import time
+from .gantry_station_parameters import speeds, acceleration
 
 
 logger = logging.getLogger(__name__)
@@ -95,6 +92,7 @@ class GantryStationController:
         self.isBusy = False
         self.isHomed = False
         self.running = True
+        self.home()
 
     @staticmethod
     def init_motors():

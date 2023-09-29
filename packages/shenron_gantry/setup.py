@@ -1,4 +1,4 @@
-from setuptools import setup
+from setuptools import setup, find_packages
 
 PACKAGE = 'shenron_gantry'  # change this to match package name
 NAME = f'ada_instruments.{PACKAGE}'
@@ -17,6 +17,9 @@ INSTALL_REQUIRES = [
 
 EXTRA_REQUIRES = {
 }
+EXCLUDE_PACKAGES = [
+]
+PACKAGES = find_packages(exclude=EXCLUDE_PACKAGES)
 
 setup(
     name=NAME,
@@ -24,7 +27,7 @@ setup(
     install_requires=INSTALL_REQUIRES,
     extra_requires=EXTRA_REQUIRES,
     namespace_packages=['ada_instruments'],
-    packages=[NAME],
+    packages=PACKAGES,
     # package_data={'': ['M4_API/Bruker.API.M464.dll']},
     zip_safe=False,
 )
