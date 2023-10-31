@@ -137,7 +137,7 @@ class GantryStationController:
         """
         if self.isHomed is True:
             self.isBusy = True
-            logger.debug("Unsafe travelling to new pose...")
+            logger.info(f"travelling to new pose...{new_pose}")
             self.set_speed(speedmode=self.speedmode)
             self.set_accel(accelmode=self.accelmode)
             if isinstance(new_pose, Pose):
@@ -146,7 +146,7 @@ class GantryStationController:
                 self.controller.next.pose.set_pose(new_pose)  # pose will be a dict
             self.controller.move_to_next_pose(wait_until_idle=True)
 
-            logger.debug("Ready")
+            logger.info("Ready")
             self.isBusy = False
         else:
             logger.error("Gantry is not yet homed")
