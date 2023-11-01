@@ -88,9 +88,12 @@ class MTXPRBalance:
         # shield_positions.DraftShieldPosition.append(shield_position)
 
         # self.request(self.DRAFT_SHIELDS_SERVICE, 'set_position', [shield_positions])
-
+        if isinstance(door, MTXPRBalanceDoors):
+            door_value = door.value
+        else:
+            door_value = door
         shield_position = {
-            'DraftShieldId': door.value,
+            'DraftShieldId': door_value,
             'OpeningWidth': position,
             'OpeningSide': None
         }
@@ -108,8 +111,12 @@ class MTXPRBalance:
         self.set_door_position(door, 0)
 
     def get_door_position(self, door: MTXPRBalanceDoors) -> int:
+        if isinstance(door, MTXPRBalanceDoors):
+            door_value = door.value
+        else:
+            door_value = door
         response = self.request(self.DRAFT_SHIELDS_SERVICE, 'GetPosition', [{
-            'DraftShieldIdentifier': [door.value]
+            'DraftShieldIdentifier': [door_value]
         }])
         door_position_info = response.DraftShieldsInformation.DraftShieldInformation[0]
 
