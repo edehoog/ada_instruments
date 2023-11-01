@@ -1,6 +1,6 @@
 from setuptools import setup
 
-PACKAGE = 'ada_tools.sample_id'  # Update the package name to match the #egg fragment
+PACKAGE = 'ada_instruments.sample_id_reader'  # Update the package name to match the #egg fragment
 NAME = PACKAGE
 
 with open('README.md', 'r') as in_file:
