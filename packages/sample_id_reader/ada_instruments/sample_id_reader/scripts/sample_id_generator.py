@@ -4,9 +4,6 @@ import os
 from os.path import isfile, join
 import datetime
 import json
-import win32print
-import win32api
-import io
 
 
 class SampleIDGenerator:
