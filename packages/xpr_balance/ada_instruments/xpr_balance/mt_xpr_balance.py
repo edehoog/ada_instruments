@@ -25,11 +25,11 @@ class MTXPRBalance:
     DRAFT_SHIELDS_SERVICE = 'BasicHttpBinding_IDraftShieldsService'
 
     def __init__(self,
-                 wsdl_path: str = './MT.Laboratory.Balance.XprXsr.V03.wsdl',
+                 wsdl_path: str = 'MT.Laboratory.Balance.XprXsr.V03.wsdl',
                  password: str = '123456',
                  connect: bool = True):
         self.logger = logger.getChild(self.__class__.__name__)
-        self.wsdl_path = path.abspath(wsdl_path)
+        self.wsdl_path = path.join(path.abspath(path.dirname(__file__)), wsdl_path)
         self.password = password
         self.client: Optional[Client] = None
         self.session_id: Optional[str] = None
