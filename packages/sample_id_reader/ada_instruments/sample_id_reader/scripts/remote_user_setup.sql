@@ -1,0 +1,3 @@
+CREATE USER 'ada'@'%' IDENTIFIED BY 'Berl1nguette';
+GRANT ALL PRIVILEGES ON sample_id.* TO 'ada'@'%';
+FLUSH PRIVILEGES;
