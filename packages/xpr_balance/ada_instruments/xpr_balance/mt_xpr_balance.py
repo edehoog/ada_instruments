@@ -102,7 +102,7 @@ class MTXPRBalance:
         # equivalent to:
         #         shield_positions = self.client.factory.create('ArrayOfDraftShieldPosition')
         #         shield_positions.DraftShieldPosition.append(shield_position)
-        self.request(self.DRAFT_SHIELDS_SERVICE, 'set_position', [{'DraftShieldPosition': [shield_position]}])
+        self.request(self.DRAFT_SHIELDS_SERVICE, 'SetPosition', [{'DraftShieldPosition': [shield_position]}])
 
     def open_door(self, door: MTXPRBalanceDoors):
         self.set_door_position(door, 100)
