@@ -42,6 +42,7 @@ class SampleReader:
         """
         file_path = ''
         num = 0
+        s = None
         while num in range(scans):
             ret, frame = self.capture.read()
 
@@ -55,7 +56,7 @@ class SampleReader:
 
             time.sleep(delay)
             num += 1
-        return file_path
+        return file_path, s
 
     def _get_file_path(self, sample, exp_dir):
         """
