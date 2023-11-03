@@ -1,4 +1,3 @@
-
 import cv2
 import time
 from pathlib import Path
@@ -29,7 +28,7 @@ class SampleReader:
         self.qcd = cv2.QRCodeDetector()
         self.capture = cv2.VideoCapture(self.camera)
 
-    def read(self, scans, delay):
+    def read(self, scans, delay, exp_dir=None):
         """
         Reads and decodes QR codes from video frames. This function captures video frames using the initialized video
         capture device and attempts to detect and decode QR codes from each frame. It repeats this process for the
@@ -51,14 +50,14 @@ class SampleReader:
                 if ret_qr:
                     for s, p in zip(decoded_info, points):
                         if s:
-                            file_path = self._get_file_path(s)
+                            file_path = self._get_file_path(s, exp_dir)
                             break
 
             time.sleep(delay)
             num += 1
         return file_path
 
-    def _get_file_path(self, sample, exp_dir=None):
+    def _get_file_path(self, sample, exp_dir):
         """
         Retrieve or create a file path for a given sample. This function attempts to fetch a file path from a database
         transaction for the given sample. If the transaction is successful and the result contains at least 3 elements,
@@ -117,6 +116,6 @@ class SampleReader:
             return 0
 
 
-# if __name__ == "__main__":
-#     sample_reader = SampleReader(1, 'Sample ID reader', 'temp/samples')
-#     data = sample_reader.read(100, 1)
+if __name__ == "__main__":
+    sample_reader = SampleReader(1, 'temp/samples')
+    data = sample_reader.read(100, 1)
