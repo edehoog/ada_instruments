@@ -4010,7 +4010,7 @@
       </xsd:simpleType>
       <xsd:element name="SetPositionRequest">
         <xsd:annotation>
-          <xsd:documentation>Contains the parameters for the IDraftShieldsService.set_position request.</xsd:documentation>
+          <xsd:documentation>Contains the parameters for the IDraftShieldsService.SetPosition request.</xsd:documentation>
         </xsd:annotation>
         <xsd:complexType>
           <xsd:sequence>
@@ -4034,7 +4034,7 @@
       </xsd:complexType>
       <xsd:element name="SetPositionResponse">
         <xsd:annotation>
-          <xsd:documentation>The response to the IDraftShieldsService.set_position request.</xsd:documentation>
+          <xsd:documentation>The response to the IDraftShieldsService.SetPosition request.</xsd:documentation>
         </xsd:annotation>
         <xsd:complexType>
           <xsd:sequence>
@@ -6227,7 +6227,7 @@
       <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
         <summary>Sets the position(s) of the draft shield(s).</summary>
       </wsdl:documentation>
-      <wsdl:input wsaw:Action="set_position" name="SetPositionRequest" message="tns:SetPositionRequest" />
+      <wsdl:input wsaw:Action="SetPosition" name="SetPositionRequest" message="tns:SetPositionRequest" />
       <wsdl:output wsaw:Action="" name="SetPositionResponse" message="tns:SetPositionResponse" />
     </wsdl:operation>
   </wsdl:portType>
@@ -6774,7 +6774,7 @@
       </wsdl:output>
     </wsdl:operation>
     <wsdl:operation name="SetPosition">
-      <soap:operation soapAction="set_position" style="document" />
+      <soap:operation soapAction="SetPosition" style="document" />
       <wsdl:input name="SetPositionRequest">
         <soap:body use="literal" />
       </wsdl:input>
@@ -6988,7 +6988,22 @@
     <wsdl:port binding="BasicHttpBinding_IDraftShieldsService" name="BasicHttpBinding_IDraftShieldsService">
       <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
-    <wsdl:port binding="BasicHttpBinding_IWeighingTaskService" name="BasicHttpBinding_IWeighingTaskService">
+    <wsdl:port binding="BasicHttpBinding_IAdjustmentService" name="BasicHttpBinding_IAdjustmentService">
+      <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+    </wsdl:port>
+    <wsdl:port binding="BasicHttpBinding_IToleranceProfileService" name="BasicHttpBinding_IToleranceProfileService">
+      <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+    </wsdl:port>
+    <wsdl:port binding="BasicHttpBinding_IRoutineTestService" name="BasicHttpBinding_IRoutineTestService">
+      <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+    </wsdl:port>
+    <wsdl:port binding="BasicHttpBinding_IAuthenticationService" name="BasicHttpBinding_IAuthenticationService">
+      <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+    </wsdl:port>
+    <wsdl:port binding="BasicHttpBinding_IFeederService" name="BasicHttpBinding_IFeederService">
+      <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+    </wsdl:port>
+    <wsdl:port binding="BasicHttpBinding_IUserInteractionService" name="BasicHttpBinding_IUserInteractionService">
       <soap:address location="http://142.103.143.124:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
   </wsdl:service>

@@ -1,43 +1,108 @@
-import time
-from typing import Optional, Any, List
-import enum
 import base64
+import enum
 import hashlib
 import logging
+import time
 from os import path
-from suds.client import Client, Method, Options
+from typing import Optional
 import pprp
+from suds.client import Client
+import ada_instruments.xpr_balance.mt_xpr_balance_services as Service
 
-logger = logging.getLogger(__name__)
+import pandas as pd
+import re
+
+
+def decrypt_session_id(password, encrypted_session_id, salt):
+    """
+    Function to decrypt the session ID of a local network connection.
+
+    :param password: the password to connect to the target
+    :param encrypted_session_id: the encrypted session ID of the connection
+    :param salt: the cryptographic salt of the connection
+    :return: the decoded session ID
+    """
+    decoded_session_id = base64.b64decode(encrypted_session_id)
+    decoded_salt = base64.b64decode(salt)
+    encoded_password = password.encode()
+    key = hashlib.pbkdf2_hmac('sha1', encoded_password, decoded_salt, 1000, dklen=32)
+
+    data_source = pprp.data_source_gen(decoded_session_id)
+    decryption_gen = pprp.rijndael_decrypt_gen(key, data_source)
+    session_id = pprp.decrypt_sink(decryption_gen)
+
+    return session_id.decode()
 
 
 class MTXPRBalanceDoors(enum.Enum):
-    LEFT_OUTER = 'LeftOuter'
-    RIGHT_OUTER = 'RightOuter'
+    left = 'LeftOuter'
+    right = 'RightOuter'
 
 
 class MTXPRBalance:
-    SESSION_SERVICE = 'BasicHttpBinding_ISessionService'
-    WEIGHING_SERVICE = 'BasicHttpBinding_IWeighingService'
-    WEIGHING_TASK_SERVICE = 'BasicHttpBinding_IWeighingTaskService'
-    DOSING_AUTOMATION_SERVICE = 'BasicHttpBinding_IDosingAutomationService'
-    NOTIFICATION_SERVICE = 'BasicHttpBinding_INotificationService'
-    DRAFT_SHIELDS_SERVICE = 'BasicHttpBinding_IDraftShieldsService'
+    """
+    This class represents the Mettler Toledo XPR225DR balance.
+    This is used to remotely control the balance via a PC connected to the same network.
 
-    def __init__(self,
-                 wsdl_path: str = 'MT.Laboratory.Balance.XprXsr.V03.wsdl',
-                 password: str = '123456',
-                 connect: bool = True):
-        self.logger = logger.getChild(self.__class__.__name__)
-        self.wsdl_path = path.join(path.abspath(path.dirname(__file__)), wsdl_path)
+    Attributes:
+        logger: The logger object for the XPR balance
+        wsdl_path: The absolute path to the WSDL file for the XPR
+        password: The password to connect to the XPR over local network
+        client: The client used to connect to the XPR over local network
+        session_id: The session ID of the connection to the XPR
+        dosing_log: A pandas dataframe containing all the information from past automated dosing runs
+    """
+
+    def __init__(self, wsdl_path: str = './MT.Laboratory.Balance.XprXsr.V03.wsdl',
+                 password: str = '123456', connect: bool = True):
+        """
+        Initializes a balance object.
+
+        :param wsdl_path: the relative path to the WSDL file for the XPR balance
+        :param password: the password to connect to the balance over ethernet
+        :param connect: whether to connect to the balance immediately after initializing or not
+        """
+        self.logger = logging.getLogger(__name__)
+        self.logger.setLevel(logging.DEBUG)
+        console_handler = logging.StreamHandler()
+        console_handler.setLevel(logging.DEBUG)
+        self.logger.addHandler(console_handler)
+
+        self.wsdl_path = path.abspath(wsdl_path)
         self.password = password
         self.client: Optional[Client] = None
         self.session_id: Optional[str] = None
 
+        self.dosing_log = pd.DataFrame(columns=['Substance Name', 'Requested Amount', 'Units', 'Lower Tolerance',
+                                                'Upper Tolerance', 'Actual Amount'])
+
         if connect:
             self.connect()
 
-    def request(self, service: str, method_name: str, args: List[Any] = [], include_session_id: bool = True, ignore_error: bool = False):
+    def connect(self):
+        """
+        Method to connect to the balance via local network.
+        """
+        self.client = Client(f'file://localhost/{self.wsdl_path}')
+        session_response = self.request(Service.Session.type, Service.Session.OpenSession, include_session_id=False)
+        self.session_id = decrypt_session_id(self.password, session_response.SessionId, session_response.Salt)
+
+    def request(self, service: str, method_name: str, args=None,
+                include_session_id: bool = True, ignore_error: bool = False):
+        """
+        Sends a service request to the XPR balance.
+
+        :param service: The type of service being requested.
+        :param method_name: The name of the exact service being requested.
+        :param args: Arguments to pass to the balance alongside the service request.
+        :param include_session_id: Whether to include the session ID in the list of arguments sent to the balance. By default, this is set to true, as every service request must include the session ID.
+        :param ignore_error: Whether to ignore errors generated by the request.
+        :return: The (unprocessed) response from the balance, after the service request has been completed.
+        """
+
+        if args is None:
+            args = []
+
         method = getattr(self.client.service[service], method_name)
         method_args = args if not include_session_id else [self.session_id, *args]
 
@@ -48,95 +113,181 @@ class MTXPRBalance:
         if response.Outcome != 'Success' and not ignore_error:
             error_message = response.ErrorMessage if hasattr(response, 'ErrorMessage') else response.ErrorState
             self.logger.error(f'Error with request: {error_message}')
-            raise MTXPRBalanceError(f'Error with request {service}.{method_name}({", ".join([str(a) for a in args])}): {response.ErrorMessage}')
+            raise MTXPRBalanceError(
+                f'Error with request {service}.{method_name}'
+                f'({", ".join([str(a) for a in args])}): {response.ErrorMessage}')
 
         return response
 
-    def connect(self):
-        self.client = Client(f'file://localhost/{self.wsdl_path}')
-        session_response = self.request(self.SESSION_SERVICE, 'OpenSession', include_session_id=False)
-        self.session_id = self.decrypt_session_id(self.password, session_response.SessionId, session_response.Salt)
+    def wake(self):
+        """
+        Wakes the balance from standby (sleep).
+        Note that only connect and wake commands can be processed if the balance is in standby.
+        """
+        self.request(Service.Basic.type, Service.Basic.WakeupFromStandby)
 
-    def decrypt_session_id(self, password, encrypted_session_id, salt):
-        decoded_session_id = base64.b64decode(encrypted_session_id)
-        decoded_salt = base64.b64decode(salt)
-        encoded_password = password.encode()
-        key = hashlib.pbkdf2_hmac('sha1', encoded_password, decoded_salt, 1000, dklen=32)
+    def sleep(self):
+        """
+        Sets the balance to standby.
+        Note that only connect and wake commands can be processed if the balance is in standby.
+        """
+        self.request(Service.Basic.type, Service.Basic.GoToStandby)
 
-        data_source = pprp.data_source_gen(decoded_session_id)
-        decryption_gen = pprp.rijndael_decrypt_gen(key, data_source)
-        session_id = pprp.decrypt_sink(decryption_gen)
+    def perform_adjustment(self):
+        """
+        Performs an internal adjustment.
+        Note this is done asynchronously; wait at least 1 minute before sending another command.
+        TODO: May want to find a way to stream notifications to determine when the adjustment is finished.
+        """
+        self.request(Service.Adjustment.type, Service.Adjustment.StartAdjustmentAsync)
 
-        return session_id.decode()
+    def get_balance_info(self, desired_info: str = 'All'):
+        """
+        Outputs all the device information.
+
+        :param desired_info: The specific information desired from the balance. By default, returns all information on the balance.
+            Allowed inputs: 'All', 'BalanceInfo', 'MaximumBalanceCapacity', 'Readabilities', 'TerminalKind',
+                'NumberOfVerifiedLftDigits', 'DraftShields', 'Licenses', 'Peripherals', 'Modules'
+        :return: The requested info.
+        """
+        response = self.request(Service.Basic.type, Service.Basic.GetDeviceInformation).DeviceInfo
+
+        if desired_info != 'All':
+            response = getattr(response, desired_info)
+
+        return response
+
+    def write_custom_text_to_balance(self, text: str):
+        """
+        Displays the specified text on the balance.
+        """
+        self.request(Service.Basic.type, Service.Basic.ShowCustomTextOnDisplay,
+                     args={text})
+
+    def clear_custom_text_on_balance(self):
+        """
+        Clears custom text from the balance.
+        """
+        self.request(Service.Basic.type, Service.Basic.ClearCustomTextOnDisplay)
+
+    def disable_physical_terminal(self):
+        """
+        Disables user input from the physical terminal of the balance.
+        """
+        self.request(Service.UserInteraction.type, Service.UserInteraction.SetUserInteractionOnUi,
+                     args=[False])
+
+    def enable_physical_terminal(self):
+        """
+        Enables user input from the physical terminal of the balance.
+        """
+        self.request(Service.UserInteraction.type, Service.UserInteraction.SetUserInteractionOnUi,
+                     args=[True])
 
     def zero(self):
-        self.request(self.WEIGHING_SERVICE, 'Zero', ['false'])
+        """
+        Zeroes the balance.
+        """
+        self.request(Service.Weighing.type, Service.Weighing.Zero, ['false'])
+
+    def tare(self):
+        """
+        Tares the balance.
+        """
+        response = self.request(Service.Weighing.type, Service.Weighing.Tare, ['false'])
 
     def weigh(self):
-        response = self.request(self.WEIGHING_SERVICE, 'GetWeight')
+        """
+        Gets the current weight on the balance.
 
+        :returns: A MeasuredWeight object with two string values; "Value" which corresponds to the measured weight
+            (with set precision), and "Unit" which corresponds to the units of measurement (set on the balance)
+        :rtype: Any
+        """
+        response = self.request(Service.Weighing.type, Service.Weighing.GetWeight)
         return response.WeightSample.NetWeight
 
-    def set_door_position(self, door: MTXPRBalanceDoors, position: int):
-        # We can create objects manually with a factory, or use the special dict syntax
-        # shield_position = self.client.factory.create('DraftShieldPosition')
-        # shield_position.DraftShieldId.value = door_name
-        # shield_position.OpeningWidth = position
-        # shield_position.OpeningSide = None
+    def control_door(self, door_side: MTXPRBalanceDoors, movement: str):
+        """
+        Controls doors of XPR balance.
+        If an invalid input is passed, defaults to closing the right door.
 
-        # shield_positions = self.client.factory.create('ArrayOfDraftShieldPosition')
-        # shield_positions.DraftShieldPosition.append(shield_position)
+        :param door_side: must be "left" or "right" (not caps sensitive)
+        :param movement: must be "open" or "close" (not caps sensitive)
+        """
 
-        # self.request(self.DRAFT_SHIELDS_SERVICE, 'set_position', [shield_positions])
-        if isinstance(door, MTXPRBalanceDoors):
-            door_value = door.value
-        else:
-            door_value = door
+        width = 0
+
+        open_door = re.search("^[Oo][Pp][Ee][Nn]$", movement)
+        close_door = re.search("^[Cc][Ll][Oo][Ss][Ee]", movement)
+
+        if open_door:
+            width = 100
+        if close_door:
+            width = 0
+
         shield_position = {
-            'DraftShieldId': door_value,
-            'OpeningWidth': position,
+            'DraftShieldId': door_side,
+            'OpeningWidth': width,
             'OpeningSide': None
         }
 
-        # we can use a dict to craete "arrayOf" types by using the name as the key with an array as the values
-        # equivalent to:
-        #         shield_positions = self.client.factory.create('ArrayOfDraftShieldPosition')
-        #         shield_positions.DraftShieldPosition.append(shield_position)
-        self.request(self.DRAFT_SHIELDS_SERVICE, 'SetPosition', [{'DraftShieldPosition': [shield_position]}])
+        self.request(Service.DraftShields.type, Service.DraftShields.SetPosition,
+                     [{'DraftShieldPosition': [shield_position]}])
 
-    def open_door(self, door: MTXPRBalanceDoors):
-        self.set_door_position(door, 100)
+    def is_door_open(self, door_side: str) -> bool:
+        """
+        Checks if the specified XPR door is open or not.
+        If an invalid input is passed, defaults to checking the right door.
 
-    def close_door(self, door: MTXPRBalanceDoors):
-        self.set_door_position(door, 0)
+        :param door_side: must be "left" or "right" (not caps sensitive)
+        :returns: whether the door is open or not
+        :rtype: bool
+        """
 
-    def get_door_position(self, door: MTXPRBalanceDoors) -> int:
-        if isinstance(door, MTXPRBalanceDoors):
-            door_value = door.value
-        else:
-            door_value = door
-        response = self.request(self.DRAFT_SHIELDS_SERVICE, 'GetPosition', [{
-            'DraftShieldIdentifier': [door_value]
-        }])
-        door_position_info = response.DraftShieldsInformation.DraftShieldInformation[0]
+        side = 'RightOuter'
 
-        return door_position_info.OpeningWidth
+        left_side = re.search("^[Ll][Ee][Ff][Tt]$", door_side)
+        right_side = re.search("^[Rr][Ii][Gg][Hh][Tt]$", door_side)
 
-    def is_door_open(self, door: MTXPRBalanceDoors) -> bool:
-        position = self.get_door_position(door)
+        if left_side:
+            side = 'LeftOuter'
+        if right_side:
+            side = 'RightOuter'
+
+        response = self.request(Service.DraftShields.type, Service.DraftShields.GetPosition,
+                                [{'DraftShieldIdentifier': [side]}])
+        position = response.DraftShieldsInformation[0][0].OpeningWidth
 
         return position > 0
 
-    def find_automated_dosing_method(self):
-        methods = self.request(self.WEIGHING_TASK_SERVICE, 'GetListOfMethods')
+    def find_automated_dosing_method(self) -> str:
+        """
+        Finds the first automated dosing method in the balance's list of methods.
+
+        :returns: the name of the automated dosing method
+        :rtype: str
+        """
+        methods = self.request(Service.WeighingTask.type, Service.WeighingTask.GetListOfMethods)
 
         for method_description in methods.Methods.MethodDescription:
             if method_description.MethodType == 'AutomatedDosing':
-                return method_description
+                return method_description.Name
 
-    def start_automated_dosing(self, substance_name: str, dose_amount_mg: float, lower_tolerance: float = 0.02, upper_tolerance: float = 0.02):
+    def start_automated_dosing(self, substance_name: str, dose_amount_mg: float, lower_tolerance: float = 0.01,
+                               upper_tolerance: float = 0.01):
+        """
+        Starts automated dosing with the specified parameters.
+
+        :param substance_name: The name of the substance. Must be the same as the substance name recorded in the dosing
+            head, otherwise automated dosing will wait until the correct head is placed.
+        :param dose_amount_mg: The amount to dose in mg.
+        :param lower_tolerance: The lower tolerance bound.
+        :param upper_tolerance: The upper tolerance bound.
+        :return: The actual recorded weight in mg.
+        """
         dosing_method = self.find_automated_dosing_method()
-        self.request(self.WEIGHING_TASK_SERVICE, 'StartTask', [dosing_method.Name])
+        self.request(Service.WeighingTask.type, Service.WeighingTask.StartTask, [dosing_method])
         actual_dose_amount_mg = None
 
         dosing_job = {
@@ -147,32 +298,64 @@ class MTXPRBalance:
             'UpperTolerance': {'Value': dose_amount_mg * upper_tolerance, 'Unit': 'Milligram'},
         }
 
-        self.request(self.DOSING_AUTOMATION_SERVICE, 'StartExecuteDosingJobListAsync', [{
-            'DosingJob': [dosing_job]
-        }])
+        self.request(Service.DosingAutomation.type, Service.DosingAutomation.StartExecuteDosingJobListAsync,
+                     [{'DosingJob': [dosing_job]}])
 
+        # continually poll for relevant notifications from the machine
         for poll_count in range(200):
-            notifications_response = self.request(self.NOTIFICATION_SERVICE, 'GetNotifications', [500], ignore_error=True)
+            notifications_response = self.request(Service.Notification.type, Service.Notification.GetNotifications,
+                                                  [500], ignore_error=True)
             for notification_type, notification in notifications_response.Notifications:
+                # idk what this part is doing
                 if notification_type == 'DosingAutomationActionAsyncNotification':
                     action_type = notification.DosingJobActionType
                     if action_type in ('PlaceVial', 'RemoveVial', 'PlaceDosingHead', 'RemoveDosingHead'):
-                        self.request(self.DOSING_AUTOMATION_SERVICE, 'ConfirmDosingJobAction', [action_type, notification.ActionItem])
+                        self.request(Service.DosingAutomation.type, Service.DosingAutomation.ConfirmDosingJobAction,
+                                     [action_type, notification.ActionItem])
 
+                # if dosing has finished, check if dosing happened correctly. if so, export the value. if not,
+                # raise an error. if there is an error, it's probably related to flow rate.
                 if notification_type == 'DosingAutomationJobFinishedAsyncNotification':
-                    actual_dose_amount_mg = float(notification.DosingResult.WeightSample.NetWeight.Value)
-                    self.logger.info(f'Dosing automation job finished, substance: {substance_name}, requested weight: {dose_amount_mg}, actual weight: {actual_dose_amount_mg}')
+                    if hasattr(notification.DosingResult, 'WeightSample'):
+                        actual_dose_amount_mg = float(notification.DosingResult.WeightSample.NetWeight.Value)
+                        self.logger.info(f'Dosing automation job finished, substance: {substance_name}, requested '
+                                         f'weight: {dose_amount_mg}, actual weight: {actual_dose_amount_mg}')
+                    else:
+                        actual_dose_amount_mg = float(self.weigh().Value)
+                        raise MTXPRBalanceError(f'Unknown dosing error occurred (most likely flow rate error). Actual '
+                                                f'weight: {actual_dose_amount_mg}')
 
+                # idk what this part is doing either; it doesn't look necessary
                 if notification_type == 'DosingAutomationFinishedAsyncNotification':
                     if actual_dose_amount_mg is None:
                         raise MTXPRBalanceError(f'Dosing failed, substance: {substance_name}')
 
                     self.logger.info(f'Dosing job finished, substance: {substance_name}')
+                    self.log_dosing_result(substance_name=substance_name, requested_amount=dose_amount_mg,
+                                           requested_amount_units='mg', lower_tolerance=lower_tolerance,
+                                           upper_tolerance=upper_tolerance, actual_amount=actual_dose_amount_mg)
                     return actual_dose_amount_mg
 
             time.sleep(1)
 
+        # if after some amount of time, no relevant response was received, raise an error
         raise MTXPRBalanceError(f'Timeout while waiting for dosing job to finish, substance: {substance_name}')
+
+    def log_dosing_result(self, substance_name: str, requested_amount: float, requested_amount_units: str,
+                          lower_tolerance: float, upper_tolerance: float, actual_amount: float):
+        """
+        Adds the dosing result to the dosing log.
+        """
+        info = [substance_name, requested_amount, requested_amount_units, lower_tolerance, upper_tolerance,
+                actual_amount]
+        self.dosing_log.loc[len(self.dosing_log)] = info
+
+    def export_dosing_log(self):
+        """
+        Exports the automated dosing log of the balance to a CSV file
+        """
+        self.dosing_log.to_csv('test_results_export.csv', index=False)
+        self.logger.info('Results exported to csv.')
 
 
 class MTXPRBalanceError(Exception):
