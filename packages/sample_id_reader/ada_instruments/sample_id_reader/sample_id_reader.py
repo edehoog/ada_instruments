@@ -40,9 +40,7 @@ class SampleReader:
         :return: The decoded information from a QR code, if found. None if no QR code is found after the specified
         number of scans.
         """
-        file_path = ''
         num = 0
-        s = None
         while num in range(scans):
             ret, frame = self.capture.read()
 
@@ -52,13 +50,13 @@ class SampleReader:
                     for s, p in zip(decoded_info, points):
                         if s:
                             file_path = self._get_file_path(s, exp_dir)
-                            break
+                            return file_path, s
 
             time.sleep(delay)
             num += 1
-        return file_path, s
+        return
 
-    def _get_file_path(self, sample, exp_dir):
+    def get_file_path(self, sample, exp_dir):
         """
         Retrieve or create a file path for a given sample. This function attempts to fetch a file path from a database
         transaction for the given sample. If the transaction is successful and the result contains at least 3 elements,
