@@ -28,7 +28,7 @@ class SampleReader:
         self.qcd = cv2.QRCodeDetector()
         self.capture = cv2.VideoCapture(self.camera)
 
-    def read(self, scans, delay):
+    def read(self, scans, delay, exp_dir=None):
         """
         Reads and decodes QR codes from video frames. This function captures video frames using the initialized video
         capture device and attempts to detect and decode QR codes from each frame. It repeats this process for the
@@ -40,7 +40,6 @@ class SampleReader:
         :return: The decoded information from a QR code, if found. None if no QR code is found after the specified
         number of scans.
         """
-
         num = 0
         while num in range(scans):
             ret, frame = self.capture.read()
@@ -50,13 +49,14 @@ class SampleReader:
                 if ret_qr:
                     for s, p in zip(decoded_info, points):
                         if s:
-                            return s
+                            file_path = self._get_file_path(s, exp_dir)
+                            return file_path, s
 
             time.sleep(delay)
             num += 1
-        return None
+        return
 
-    def get_file_path(self, sample, exp_dir=None):
+    def get_file_path(self, sample, exp_dir):
         """
         Retrieve or create a file path for a given sample. This function attempts to fetch a file path from a database
         transaction for the given sample. If the transaction is successful and the result contains at least 3 elements,
@@ -64,7 +64,7 @@ class SampleReader:
 
         :param sample: The sample identifier to retrieve a file path for.
         :param exp_dir: The experiment directory where the file path should be created.
-        :return: The file path for the sample if successful, None if there's a MySQL error.
+        :return: The file path for the sample if successful, 0 if there's a MySQL error.
         """
         self.logger.info("Getting file path.")
 
@@ -83,7 +83,7 @@ class SampleReader:
             return self.file_path
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
-            return None
+            return 0
 
     def _create_sample_entry(self, sample, exp_dir):
         """
@@ -93,7 +93,7 @@ class SampleReader:
 
         :param sample: The name or identifier for the sample.
         :param exp_dir: The experiment directory where the sample directory should be created.
-        :return:The Path object representing the newly created sample directory if successful, None if there's a MySQL
+        :return:The Path object representing the newly created sample directory if successful, 0 if there's a MySQL
         error.
         """
         self.logger.info(f"Creating sample entry.")
@@ -112,9 +112,9 @@ class SampleReader:
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
             self.db.db.rollback()
-            return None
+            return 0
 
 
-# if __name__ == "__main__":
-#     sample_reader = SampleReader(1, 'Sample ID reader', 'temp/samples')
-#     data = sample_reader.read(100, 1)
+if __name__ == "__main__":
+    sample_reader = SampleReader(1, 'temp/samples')
+    data = sample_reader.read(100, 1)
