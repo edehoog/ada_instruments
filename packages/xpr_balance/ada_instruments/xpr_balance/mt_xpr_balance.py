@@ -207,7 +207,7 @@ class MTXPRBalance:
         response = self.request(Service.Weighing.type, Service.Weighing.GetWeight)
         return response.WeightSample.NetWeight
 
-    def control_door(self, door_side: MTXPRBalanceDoors, movement: str):
+    def control_door(self, door_side: str, movement: str):
         """
         Controls doors of XPR balance.
         If an invalid input is passed, defaults to closing the right door.
@@ -217,6 +217,15 @@ class MTXPRBalance:
         """
 
         width = 0
+        side = 'RightOuter'
+
+        left_side = re.search("^[Ll][Ee][Ff][Tt]$", door_side)
+        right_side = re.search("^[Rr][Ii][Gg][Hh][Tt]$", door_side)
+
+        if left_side:
+            side = 'LeftOuter'
+        if right_side:
+            side = 'RightOuter'
 
         open_door = re.search("^[Oo][Pp][Ee][Nn]$", movement)
         close_door = re.search("^[Cc][Ll][Oo][Ss][Ee]", movement)
