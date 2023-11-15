@@ -68,7 +68,7 @@ class MTXPRBalance:
         console_handler.setLevel(logging.DEBUG)
         self.logger.addHandler(console_handler)
 
-        self.wsdl_path = path.abspath(wsdl_path)
+        self.wsdl_path = path.join(path.abspath(path.dirname(__file__)), wsdl_path)
         self.password = password
         self.client: Optional[Client] = None
         self.session_id: Optional[str] = None
