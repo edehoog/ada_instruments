@@ -46,7 +46,7 @@ class Decapper:
         self.device.write(hexv)
         s = (self.device.read(8))
         device_id = s.hex()[9] + s.hex()[10] + s.hex()[11]
-        self.logger.info("Device ID is", device_id)
+        self.logger.info(f"Device ID is {device_id}")
         self.logger.info("Default is 1")
 
         # Baud Rate
@@ -108,10 +108,10 @@ class Decapper:
     def set_position(self, position):
         position = b"\x01\x06\x01\x03" + self.dec_to_hex(position)
         hex_val = position + self.calculate_CRC16_modbus(position)
-        self.logger.info("position set is:", hex_val)
+        self.logger.info(f"position set is {hex_val}")
         self.device.write(hex_val)
         s = (self.device.read(8))
-        self.logger.info("The Return Value is", s.hex())
+        self.logger.info(f"The Return Value is {s.hex()}")
         return s
 
     def read_position(self):
@@ -119,7 +119,7 @@ class Decapper:
         self.device.write(hexv)
         s = (self.device.read(7))
         position = s.hex()[6] + s.hex()[7] + s.hex()[8] + s.hex()[9]
-        self.logger.info("Gripper Teeth Position  :", int(position, 16), "%")
+        self.logger.info(f"Gripper Teeth Position: {int(position, 16)} %")
 
         return position
 
@@ -128,46 +128,45 @@ class Decapper:
         speed = b"\x01\x06\x01\x04" + self.dec_to_hex(speed_val)
         # print(speed)
         hex_val = speed + self.calculate_CRC16_modbus(speed)
-        self.logger.info("speed is: ", hex_val.hex())
+        self.logger.info(f"speed is: {hex_val.hex()}")
         self.device.write(hex_val)
         s = (self.device.read(8))
-        self.logger.info("The Return Value is", s.hex())
+        self.logger.info(f"The Return Value is {s.hex()}")
         return
 
     def read_speed(self):
         hexv = b"\x01\x03\x01\x04\x00\x01\xC4\x37"
         self.device.write(hexv)
         s = (self.device.read(7))
-        self.logger.info("The Read speed is :", s.hex())
+        self.logger.info(f"The Read speed is {s.hex()}")
         return s
 
     # FORCE
     def set_closing_force(self, force_val):
         force = b"\x01\x06\x01\x01" + self.dec_to_hex(force_val)
         hex_val = force + self.calculate_CRC16_modbus(force)
-        self.logger.info("Set Force is: ", hex_val)
+        self.logger.info(f"Set Force is {hex_val}")
         self.device.write(hex_val)
         s = (self.device.read(8))
-        self.logger.info("The Return Value is", s.hex())
+        self.logger.info(f"The Return Value is {s.hex()}")
         return s
 
     def force_rotation(self, force_val):
         force = b"\x01\x06\x01\x08" + self.dec_to_hex(force_val)
         hex_val = force + self.calculate_CRC16_modbus(force)
-        self.logger.info("Set Rotation Force is: ", hex_val)
+        self.logger.info(f"Set Rotation Force is: {hex_val}")
         self.device.write(hex_val)
         s = (self.device.read(8))
-        self.logger.info("The Return Value is", s.hex())
+        self.logger.info(f"The Return Value is", s.hex())
         return s
 
     # ROTATION
-
     def ABS_rotation_angle(self, ang_val):
         angle = b"\x01\x06\x01\x05" + self.dec_to_hex(ang_val)
         hex_val = angle + self.calculate_CRC16_modbus(angle)
         self.device.write(hex_val)
         s = (self.device.read(8))
-        self.logger.info("The Return Value is", s.hex())
+        self.logger.info(f"The Return Value is {s.hex()}")
         return s
 
     def rotation_status(self):
@@ -189,7 +188,7 @@ class Decapper:
         self.device.write(hexv)
         s = (self.device.read(7))
         angle = s.hex()[8] + s.hex()[9]
-        self.logger.info("Rotated to :", int(angle, 16), "°")
+        self.logger.info(f"Rotated to {int(angle, 16)}°")
         return s
 
     # FEEDBACK
@@ -215,7 +214,7 @@ class Decapper:
         hexv = b"\x01\x03\x02\x00\x00\x01\x85\xB2"
         self.device.write(hexv)
         s = (self.device.read(7))
-        self.logger.info("Initialization Feedback :", s.hex())
+        self.logger.info(f"Initialization Feedback: {s.hex()}")
         if s.hex()[9] == '0':
             self.logger.info("The gripper is NOT Initialized.")
         elif s.hex()[9] == '1':
@@ -228,7 +227,7 @@ class Decapper:
         hexv = b"\x01\x03\x02\x05\x00\x01\x95\xB3"
         self.device.write(hexv)
         s = (self.device.read(7))
-        self.logger.info("Warning :", s.hex())
+        self.logger.info(f"Warning: {s.hex()}")
         if s.hex()[9] == '0':
             self.logger.info("NULL")
         elif s.hex()[9] == '4':
