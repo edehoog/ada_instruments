@@ -236,7 +236,7 @@ class MTXPRBalance:
             width = 0
 
         shield_position = {
-            'DraftShieldId': door_side,
+            'DraftShieldId': side,
             'OpeningWidth': width,
             'OpeningSide': None
         }
