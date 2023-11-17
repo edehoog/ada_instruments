@@ -5,12 +5,12 @@ import logging
 import time
 from os import path
 from typing import Optional
+
+# import mt_xpr_balance_services as Service
+import ada_instruments.xpr_balance.mt_xpr_balance_services as Service
+import pandas as pd
 import pprp
 from suds.client import Client
-import ada_instruments.xpr_balance.mt_xpr_balance_services as Service
-
-import pandas as pd
-import re
 
 
 def decrypt_session_id(password, encrypted_session_id, salt):
@@ -193,6 +193,7 @@ class MTXPRBalance:
     def tare(self):
         """
         Tares the balance.
+        TODO: use the response to determine if it worked properly or not (maybe negative tare?)
         """
         response = self.request(Service.Weighing.type, Service.Weighing.Tare, ['false'])
 
@@ -210,30 +211,20 @@ class MTXPRBalance:
     def control_door(self, door_side: str, movement: str):
         """
         Controls doors of XPR balance.
-        If an invalid input is passed, defaults to closing the right door.
+        If an invalid input is passed, raises an MTXPRBalanceError.
 
         :param door_side: must be "left" or "right" (not caps sensitive)
         :param movement: must be "open" or "close" (not caps sensitive)
         """
 
-        width = 0
-        side = 'RightOuter'
+        side = 'RightOuter' if door_side.upper() == 'RIGHT' else None
+        side = 'LeftOuter' if door_side.upper() == 'LEFT' else side
 
-        left_side = re.search("^[Ll][Ee][Ff][Tt]$", door_side)
-        right_side = re.search("^[Rr][Ii][Gg][Hh][Tt]$", door_side)
+        width = 0 if movement.upper() == 'CLOSE' else None
+        width = 100 if movement.upper() == 'OPEN' else width
 
-        if left_side:
-            side = 'LeftOuter'
-        if right_side:
-            side = 'RightOuter'
-
-        open_door = re.search("^[Oo][Pp][Ee][Nn]$", movement)
-        close_door = re.search("^[Cc][Ll][Oo][Ss][Ee]", movement)
-
-        if open_door:
-            width = 100
-        if close_door:
-            width = 0
+        if side is None or width is None:
+            raise MTXPRBalanceError("Invalid input passed to control_door.")
 
         shield_position = {
             'DraftShieldId': side,
@@ -247,22 +238,18 @@ class MTXPRBalance:
     def is_door_open(self, door_side: str) -> bool:
         """
         Checks if the specified XPR door is open or not.
-        If an invalid input is passed, defaults to checking the right door.
+        If an invalid input is passed, raises an MTXPRBalanceError.
 
         :param door_side: must be "left" or "right" (not caps sensitive)
         :returns: whether the door is open or not
         :rtype: bool
         """
 
-        side = 'RightOuter'
+        side = 'RightOuter' if door_side.upper() == 'RIGHT' else None
+        side = 'LeftOuter' if door_side.upper() == 'LEFT' else side
 
-        left_side = re.search("^[Ll][Ee][Ff][Tt]$", door_side)
-        right_side = re.search("^[Rr][Ii][Gg][Hh][Tt]$", door_side)
-
-        if left_side:
-            side = 'LeftOuter'
-        if right_side:
-            side = 'RightOuter'
+        if side is None:
+            raise MTXPRBalanceError("Invalid input passed to is_door_open.")
 
         response = self.request(Service.DraftShields.type, Service.DraftShields.GetPosition,
                                 [{'DraftShieldIdentifier': [side]}])
@@ -315,7 +302,6 @@ class MTXPRBalance:
             notifications_response = self.request(Service.Notification.type, Service.Notification.GetNotifications,
                                                   [500], ignore_error=True)
             for notification_type, notification in notifications_response.Notifications:
-                # idk what this part is doing
                 if notification_type == 'DosingAutomationActionAsyncNotification':
                     action_type = notification.DosingJobActionType
                     if action_type in ('PlaceVial', 'RemoveVial', 'PlaceDosingHead', 'RemoveDosingHead'):
@@ -334,7 +320,6 @@ class MTXPRBalance:
                         raise MTXPRBalanceError(f'Unknown dosing error occurred (most likely flow rate error). Actual '
                                                 f'weight: {actual_dose_amount_mg}')
 
-                # idk what this part is doing either; it doesn't look necessary
                 if notification_type == 'DosingAutomationFinishedAsyncNotification':
                     if actual_dose_amount_mg is None:
                         raise MTXPRBalanceError(f'Dosing failed, substance: {substance_name}')
