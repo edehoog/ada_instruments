@@ -209,7 +209,7 @@ class MTXPRBalance:
         return response.WeightSample.NetWeight
 
     def weigh(self):
-        return self._weigh().Value
+        return float(self._weigh().Value)
 
     def control_door(self, door_side: str, movement: str):
         """
