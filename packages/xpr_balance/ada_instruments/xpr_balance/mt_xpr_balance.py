@@ -115,7 +115,7 @@ class MTXPRBalance:
             self.logger.error(f'Error with request: {error_message}')
             raise MTXPRBalanceError(
                 f'Error with request {service}.{method_name}'
-                f'({", ".join([str(a) for a in args])}): {response.ErrorMessage}')
+                f'({", ".join([str(a) for a in args])}): {error_message}')
 
         return response
 
