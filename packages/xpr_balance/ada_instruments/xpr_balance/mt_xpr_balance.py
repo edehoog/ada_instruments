@@ -196,7 +196,7 @@ class MTXPRBalance:
         """
         response = self.request(Service.Weighing.type, Service.Weighing.Tare, ['false'])
 
-    def weigh(self):
+    def _weigh(self):
         """
         Gets the current weight on the balance.
 
@@ -206,6 +206,9 @@ class MTXPRBalance:
         """
         response = self.request(Service.Weighing.type, Service.Weighing.GetWeight)
         return response.WeightSample.NetWeight
+
+    def weigh(self):
+        return self._weigh().Value
 
     def control_door(self, door_side: str, movement: str):
         """
@@ -330,7 +333,7 @@ class MTXPRBalance:
                         self.logger.info(f'Dosing automation job finished, substance: {substance_name}, requested '
                                          f'weight: {dose_amount_mg}, actual weight: {actual_dose_amount_mg}')
                     else:
-                        actual_dose_amount_mg = float(self.weigh().Value)
+                        actual_dose_amount_mg = float(self._weigh().Value)
                         raise MTXPRBalanceError(f'Unknown dosing error occurred (most likely flow rate error). Actual '
                                                 f'weight: {actual_dose_amount_mg}')
 

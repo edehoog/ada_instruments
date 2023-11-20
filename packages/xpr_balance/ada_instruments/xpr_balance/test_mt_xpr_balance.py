@@ -16,7 +16,7 @@ class TestMTXPRBalance(unittest.TestCase):
 
     def test_weigh(self):
         balance = mtxpr.MTXPRBalance()
-        print(balance.weigh())
+        print(balance._weigh())
 
     def test_sleep(self):
         balance = mtxpr.MTXPRBalance()
