@@ -24,8 +24,7 @@ class TestMTXPRBalance(unittest.TestCase):
 
     def test_doors(self):
         balance = mtxpr.MTXPRBalance()
-        doors = mtxpr.MTXPRBalanceDoors
-        balance.control_door(doors.left, 'open')
+        balance.control_door('left', 'close')
 
 
 class TestMTXPRBalanceWorkflow(unittest.TestCase):
