@@ -49,7 +49,7 @@ class SampleReader:
                 if ret_qr:
                     for s, p in zip(decoded_info, points):
                         if s:
-                            file_path = self._get_file_path(s, exp_dir)
+                            file_path = self.get_file_path(s, exp_dir)
                             return file_path, s
 
             time.sleep(delay)
@@ -107,7 +107,7 @@ class SampleReader:
             if not os.path.exists(path):
                 os.makedirs(path)
             self.logger.info(f"Committing data for {sample}")
-            self.db.commit_transaction(int(sample), str(path))
+            self.db.commit_transaction(int(sample.split("_")[-1]), str(path))
             return path
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
