@@ -79,8 +79,7 @@ class SampleReader:
                 path = self._create_sample_entry(f"sample_{sample}", exp_dir)
 
             self.logger.info(f"Path: {path}")
-            self.file_path = path
-            return self.file_path
+            return path
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
             return 0
