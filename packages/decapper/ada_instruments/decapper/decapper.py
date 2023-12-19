@@ -258,7 +258,7 @@ class Decapper:
         time.sleep(delay)
 
     def rotate_to_uncap(self, delay=1):
-        self.ABS_rotation_angle(1080)  # 540
+        self.ABS_rotation_angle(1000)  # 540
         time.sleep(delay)
 
     def rotate_to_cap(self, delay=1):
