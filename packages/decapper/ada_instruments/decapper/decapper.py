@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 class Decapper:
     def __init__(self):
         self.logger = logger
-        self.device = serial.Serial(port="COM4", baudrate=115200, parity=serial.PARITY_NONE, stopbits=serial.STOPBITS_TWO,
+        self.device = serial.Serial(port="COM3", baudrate=115200, parity=serial.PARITY_NONE, stopbits=serial.STOPBITS_TWO,
                                     bytesize=serial.EIGHTBITS)
         self.initialize()
 
