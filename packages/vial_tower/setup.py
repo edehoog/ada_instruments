@@ -14,9 +14,6 @@ INSTALL_REQUIRES = [
     'pyserial'
 ]
 
-EXTRA_REQUIRES = {
-}
-
 EXCLUDE_PACKAGES = [
 ]
 
@@ -27,9 +24,7 @@ setup(
     version=about["__version__"],
     description='A module used for querying the statuses of the limit switches connected to each vial tower.',
     install_requires=INSTALL_REQUIRES,
-    extra_requires=EXTRA_REQUIRES,
-    namespace_packages=['ada_instruments'],
-    packages=PACKAGES,
+    packages=find_packages(include=['ada_instruments.*']),
     author='Elija de Hoog',
     author_email='elija@berlinguettegroup.com',
 )
