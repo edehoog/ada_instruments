@@ -37,22 +37,18 @@ void readSerial() {
     String input = Serial.readStringUntil('\n');
     // Reads hall sensor voltages and sends to PC
     if (input.substring(0, COMMAND_VIAL_TOWER_1_STATUS.length()) == COMMAND_VIAL_TOWER_1_STATUS) {
-      delay(100);
       status1 = digitalRead(vialTower1);
       Serial.println(status1);
     }
     else if (input.substring(0, COMMAND_VIAL_TOWER_2_STATUS.length()) == COMMAND_VIAL_TOWER_2_STATUS) {
-      delay(100);
       status2 = digitalRead(vialTower2);
       Serial.println(status2);
     }
     else if (input.substring(0, COMMAND_VIAL_TOWER_3_STATUS.length()) == COMMAND_VIAL_TOWER_3_STATUS) {
-      delay(100);
       status3 = digitalRead(vialTower3);
       Serial.println(status3);
     }
     else if (input.substring(0, COMMAND_VIAL_TOWER_4_STATUS.length()) == COMMAND_VIAL_TOWER_4_STATUS) {
-      delay(100);
       status4 = digitalRead(vialTower4);
       Serial.println(status4);
     }

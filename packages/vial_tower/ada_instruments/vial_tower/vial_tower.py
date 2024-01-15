@@ -50,7 +50,7 @@ class VialTower:
             try:
                 self.arduino.write(str.encode(f"VIAL_TOWER_{vial_tower}_STATUS\n"))
                 self.arduino.flush()
-                time.sleep(0.1)
+                time.sleep(1)
                 message = self.arduino.read_until(str.encode("\n"))
 
                 print(f"Status message: {message}")
