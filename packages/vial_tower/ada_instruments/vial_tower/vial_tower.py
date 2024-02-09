@@ -1,6 +1,7 @@
 import threading
 import logging
 import serial
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -46,12 +47,18 @@ class VialTower:
         :return: True if the limit switch is triggered and false otherwise.
         """
         with self.lock:
-            self.arduino.write(str.encode(f"VIAL_TOWER_{vial_tower}_STATUS\n"))
-            message = self.arduino.read_until(str.encode("\n"))
+            try:
+                self.arduino.write(str.encode(f"VIAL_TOWER_{vial_tower}_STATUS\n"))
+                self.arduino.flush()
+                time.sleep(1)
+                message = self.arduino.read_until(str.encode("\n"))
 
-            print(f"Status message: {message}")
+                print(f"Status message: {message}")
 
-            if int(message) == 1:
-                return True
-            else:
+                if int(message) == 1:
+                    return True
+                else:
+                    return False
+            except Exception as e:
+                self.logger.error(f"Error during serial communication: {e}")
                 return False
