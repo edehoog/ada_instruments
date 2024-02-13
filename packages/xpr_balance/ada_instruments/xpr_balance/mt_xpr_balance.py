@@ -301,7 +301,7 @@ class MTXPRBalance:
                      [{'DosingJob': [dosing_job]}])
 
         # continually poll for relevant notifications from the machine
-        for poll_count in range(200):
+        for poll_count in range(3600):
             notifications_response = self.request(Service.Notification.type, Service.Notification.GetNotifications,
                                                   [500], ignore_error=True)
             for notification_type, notification in notifications_response.Notifications:
