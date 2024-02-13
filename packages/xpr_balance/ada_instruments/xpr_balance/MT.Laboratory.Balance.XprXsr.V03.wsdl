@@ -6968,43 +6968,43 @@
   </wsdl:binding>
   <wsdl:service name="Service">
     <wsdl:port binding="BasicHttpBinding_IBasicService" name="BasicHttpBinding_IBasicService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_ISessionService" name="BasicHttpBinding_ISessionService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IWeighingService" name="BasicHttpBinding_IWeighingService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IDosingAutomationService" name="BasicHttpBinding_IDosingAutomationService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IWeighingTaskService" name="BasicHttpBinding_IWeighingTaskService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_INotificationService" name="BasicHttpBinding_INotificationService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IDraftShieldsService" name="BasicHttpBinding_IDraftShieldsService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IAdjustmentService" name="BasicHttpBinding_IAdjustmentService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IToleranceProfileService" name="BasicHttpBinding_IToleranceProfileService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IRoutineTestService" name="BasicHttpBinding_IRoutineTestService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IAuthenticationService" name="BasicHttpBinding_IAuthenticationService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IFeederService" name="BasicHttpBinding_IFeederService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
     <wsdl:port binding="BasicHttpBinding_IUserInteractionService" name="BasicHttpBinding_IUserInteractionService">
-      <soap:address location="http://142.103.143.192:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
+      <soap:address location="http://142.103.143.63:81/MT/Laboratory/Balance/XprXsr/V03/MT" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>
