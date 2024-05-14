@@ -26,6 +26,10 @@ class SampleDB:
             print(f"MySQL connection error: {e}")
             raise
 
+    def drop_table(self, table_name):
+        query = f"DROP TABLE {table_name};"
+        self.execute_query(query)
+
     def execute_query(self, command=None):
         """
         Executes a given command on the database.
@@ -36,18 +40,27 @@ class SampleDB:
             print(f"MySQL error: {e}")
             raise
 
-    def commit_transaction(self, id: int, path: str):
+    def commit_transaction(self, id: int, path: str, duplicate_flag: bool, duplicate=None):
         """
         Commits the sample data (ID and path) to the database.
 
         :param id: The sample ID.
         :param path: The file path associated with the given sample ID.
+        :param duplicate_flag: True if the sample is a reproduction of a previous recipe.
+        :param duplicate: sample ID of the reference sample.
         """
-        sql = "INSERT INTO samples (id, path) VALUES (%s, %s)"
-        val = (id, path)
+
         try:
-            self.cursor.execute(sql, val)
-            self.db.commit()
+            if duplicate_flag:
+                sql = "INSERT INTO samples (id, path, duplicate) VALUES (%s, %s, %s)"
+                val = (id, path, duplicate)
+                self.cursor.execute(sql, val)
+                self.db.commit()
+            else:
+                sql = "INSERT INTO samples (id, path) VALUES (%s, %s)"
+                val = (id, path)
+                self.cursor.execute(sql, val)
+                self.db.commit()
         except MySQLError as e:
             if e.errno == 1062:
                 print(f"Duplicate entry error: Entry with id {id} already exists.")
@@ -85,5 +98,7 @@ class SampleDB:
 
 if __name__ == "__main__":
     db = SampleDB(**db_config)
-    result = db.fetchone_transaction(0)
+    # result = db.fetchone_transaction(0)
+    # db.commit_transaction(1000, "test", False)
+    db.commit_transaction(1001, "test", True, 1000)
     db.close_connection()

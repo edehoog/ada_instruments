@@ -10,12 +10,12 @@ logger = logging.getLogger(__name__)
 
 
 class SampleReader:
-    def __init__(self, camera, path="//ALFRED/ada-nas/data/samples"):
+    def __init__(self, camera, campaign_directory="//ALFRED/ada-nas/data/experiments"):
         self.logger = logger.getChild(self.__class__.__name__)
         self.camera = camera
         self.qcd = None
         self.capture = None
-        self.file_path = path
+        self.base_path = Path(campaign_directory)
         self.db = SampleDB(**db_config)
         self._initialize()
 
@@ -24,11 +24,10 @@ class SampleReader:
         Initializes the QR code detector and the video capture. This function sets up the necessary components for QR
         code detection and video capturing.
         """
-
         self.qcd = cv2.QRCodeDetector()
         self.capture = cv2.VideoCapture(self.camera)
 
-    def read(self, scans, delay, exp_dir=None):
+    def read(self, scans, delay, data_path=None, duplicate_flag=False, duplicate=None):
         """
         Reads and decodes QR codes from video frames. This function captures video frames using the initialized video
         capture device and attempts to detect and decode QR codes from each frame. It repeats this process for the
@@ -37,6 +36,9 @@ class SampleReader:
 
         :param scans: The maximum number of scans to perform.
         :param delay: The delay in seconds between each scan.
+        :param data_path: The experiment directory where the file path should be created.
+        :param duplicate_flag: True if the sample is a reproduction of a previous sample, false otherwise.
+        :param duplicate: THe ID of the sample you are recreating.
         :return: The decoded information from a QR code, if found. None if no QR code is found after the specified
         number of scans.
         """
@@ -49,21 +51,23 @@ class SampleReader:
                 if ret_qr:
                     for s, p in zip(decoded_info, points):
                         if s:
-                            file_path = self.get_file_path(s, exp_dir)
+                            file_path = self.get_file_path(s, data_path, duplicate_flag, duplicate)
                             return file_path, s
 
             time.sleep(delay)
             num += 1
         return
 
-    def get_file_path(self, sample, exp_dir):
+    def get_file_path(self, sample, data_path, duplicate_flag, duplicate):
         """
         Retrieve or create a file path for a given sample. This function attempts to fetch a file path from a database
         transaction for the given sample. If the transaction is successful and the result contains at least 3 elements,
         it uses the result to construct a file path. Otherwise, it creates a new file path based on the sample and exp_dir.
 
         :param sample: The sample identifier to retrieve a file path for.
-        :param exp_dir: The experiment directory where the file path should be created.
+        :param data_path: The experiment directory where the file path should be created.
+        :param duplicate_flag: True if the sample is a reproduction of a previous sample, false otherwise.
+        :param duplicate: THe ID of the sample you are recreating.
         :return: The file path for the sample if successful, 0 if there's a MySQL error.
         """
         self.logger.info("Getting file path.")
@@ -76,7 +80,7 @@ class SampleReader:
             if result is not None and len(result) >= 3:
                 path = Path(result)
             else:
-                path = self._create_sample_entry(f"sample_{sample}", exp_dir)
+                path = self._create_sample_entry(f"sample_{sample}", data_path, duplicate_flag, duplicate)
 
             self.logger.info(f"Path: {path}")
             return path
@@ -84,29 +88,34 @@ class SampleReader:
             self.logger.error(f"MySQL error: {e}")
             return 0
 
-    def _create_sample_entry(self, sample, exp_dir):
+    def _create_sample_entry(self, sample, data_path, duplicate_flag, duplicate):
         """
         Create a sample entry in the specified directory or the current file path directory. This function is
         responsible for creating a new directory entry for a given sample. The sample directory is created within the
         specified experiment directory (exp_dir) if provided, or within the current file path directory.
 
         :param sample: The name or identifier for the sample.
-        :param exp_dir: The experiment directory where the sample directory should be created.
+        :param data_path: The experiment directory where the file path should be created.
+        :param duplicate_flag: True if the sample is a reproduction of a previous sample, false otherwise.
+        :param duplicate: THe ID of the sample you are recreating.
         :return:The Path object representing the newly created sample directory if successful, 0 if there's a MySQL
         error.
         """
         self.logger.info(f"Creating sample entry.")
 
         try:
-            if exp_dir is None:
-                base = Path(self.file_path)
+            if data_path is None:
+                base = self.base_path
             else:
-                base = exp_dir
+                base = Path(data_path)
             path = base / str(sample)
             if not os.path.exists(path):
                 os.makedirs(path)
             self.logger.info(f"Committing data for {sample}")
-            self.db.commit_transaction(int(sample.split("_")[-1]), str(path))
+            if duplicate_flag:
+                self.db.commit_transaction(int(sample.split("_")[-1]), str(path), True, duplicate)
+            else:
+                self.db.commit_transaction(int(sample.split("_")[-1]), str(path), False)
             return path
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
@@ -115,5 +124,6 @@ class SampleReader:
 
 
 if __name__ == "__main__":
-    sample_reader = SampleReader(1, 'temp/samples')
-    data = sample_reader.read(100, 1)
+    sample_reader = SampleReader(0, 'temp/samples')
+    data = sample_reader.read(100, 0.1, duplicate_flag=True, duplicate=58)
+    print(data)

@@ -283,11 +283,12 @@ class MTXPRBalance:
         :param dose_amount_mg: The amount to dose in mg.
         :param lower_tolerance: The lower tolerance bound.
         :param upper_tolerance: The upper tolerance bound.
-        :return: The actual recorded weight in mg.
+        :return: The actual recorded weight in mg and a status message.
         """
         dosing_method = self.find_automated_dosing_method()
         self.request(Service.WeighingTask.type, Service.WeighingTask.StartTask, [dosing_method])
         actual_dose_amount_mg = None
+        status_message = ""
 
         dosing_job = {
             'SubstanceName': substance_name,
@@ -301,7 +302,7 @@ class MTXPRBalance:
                      [{'DosingJob': [dosing_job]}])
 
         # continually poll for relevant notifications from the machine
-        for poll_count in range(200):
+        for poll_count in range(3600):
             notifications_response = self.request(Service.Notification.type, Service.Notification.GetNotifications,
                                                   [500], ignore_error=True)
             for notification_type, notification in notifications_response.Notifications:
@@ -316,12 +317,14 @@ class MTXPRBalance:
                 if notification_type == 'DosingAutomationJobFinishedAsyncNotification':
                     if hasattr(notification.DosingResult, 'WeightSample'):
                         actual_dose_amount_mg = float(notification.DosingResult.WeightSample.NetWeight.Value)
-                        self.logger.info(f'Dosing automation job finished, substance: {substance_name}, requested '
-                                         f'weight: {dose_amount_mg}, actual weight: {actual_dose_amount_mg}')
+                        status_message = f'Dosing automation job finished, substance: {substance_name}, requested weight: {dose_amount_mg}, actual weight: {actual_dose_amount_mg}'
+                        self.logger.info(status_message)
                     else:
                         actual_dose_amount_mg = float(self._weigh().Value)
-                        raise MTXPRBalanceError(f'Unknown dosing error occurred (most likely flow rate error). Actual '
-                                                f'weight: {actual_dose_amount_mg}')
+                        status_message = f'Unknown dosing error occurred (most likely flow rate error). Actual weight: {actual_dose_amount_mg}'
+                        self.logger.error(status_message)
+                        # raise MTXPRBalanceError(f'Unknown dosing error occurred (most likely flow rate error). Actual '
+                        #                         f'weight: {actual_dose_amount_mg}')
 
                 if notification_type == 'DosingAutomationFinishedAsyncNotification':
                     if actual_dose_amount_mg is None:
@@ -331,7 +334,7 @@ class MTXPRBalance:
                     self.log_dosing_result(substance_name=substance_name, requested_amount=dose_amount_mg,
                                            requested_amount_units='mg', lower_tolerance=lower_tolerance,
                                            upper_tolerance=upper_tolerance, actual_amount=actual_dose_amount_mg)
-                    return actual_dose_amount_mg
+                    return actual_dose_amount_mg, status_message
 
             time.sleep(1)
 
