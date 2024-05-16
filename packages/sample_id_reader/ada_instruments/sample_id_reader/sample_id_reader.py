@@ -4,7 +4,7 @@ from pathlib import Path
 from mysql.connector import Error as MySQLError
 import logging
 import os
-from .db import SampleDB, db_config
+from packages.sample_id_reader.ada_instruments.sample_id_reader.db import SampleDB, db_config
 
 logger = logging.getLogger(__name__)
 
