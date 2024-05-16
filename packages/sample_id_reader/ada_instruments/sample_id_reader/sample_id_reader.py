@@ -56,7 +56,7 @@ class SampleReader:
 
             time.sleep(delay)
             num += 1
-        return
+        return None, None
 
     def get_file_path(self, sample, data_path, duplicate_flag, duplicate):
         """
@@ -86,7 +86,7 @@ class SampleReader:
             return path
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
-            return 0
+            return None
 
     def _create_sample_entry(self, sample, data_path, duplicate_flag, duplicate):
         """
@@ -108,7 +108,7 @@ class SampleReader:
                 base = self.base_path
             else:
                 base = Path(data_path)
-            path = base / str(sample)
+            path = base
             if not os.path.exists(path):
                 os.makedirs(path)
             self.logger.info(f"Committing data for {sample}")
@@ -120,7 +120,7 @@ class SampleReader:
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
             self.db.db.rollback()
-            return 0
+            return None
 
 
 if __name__ == "__main__":
