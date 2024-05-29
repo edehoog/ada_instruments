@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 class MainWindow(QMainWindow):
     def __init__(self):
         super(MainWindow, self).__init__()
+        self.logger = logger.getChild(self.__class__.__name__)
+
+        self.logger.info("Instantiating sample reader GUI.")
+
         self.home = r'\\ALFRED\ada-nas'
         self.file_path = None
         self.sample = None
@@ -95,6 +99,7 @@ class MainWindow(QMainWindow):
 
     def open_file_dialog(self):
         self.video_thread.pause()
+        self.logger.info("Video thread paused.")
 
         file_dialog = QFileDialog(self)
         file_dialog.setFileMode(QFileDialog.FileMode.Directory)
@@ -104,20 +109,21 @@ class MainWindow(QMainWindow):
             directory_path = file_dialog.selectedFiles()[0]
 
             if self.file_path is None and self.sample is not None:
-                self.file_path = directory_path
                 self.btn_commit.setEnabled(True)
-            else:
-                self.file_path = directory_path
 
+            self.file_path = directory_path
+            self.logger.info(f"Directory: {directory_path}")
             self.set_label_text(f"Directory: {directory_path}")
             self.directory_label.adjustSize()
 
         self.video_thread.resume()
+        self.logger.info("Video thread resumed.")
 
     def commit(self):
+        self.logger.info("Attempting to commit sample data to database.")
         self.sample_reader.create_sample_entry(self.sample, self.file_path if self.file_path is not None else config["base_path"],
                                                self.duplicate_flag, self.duplicate)
-
+        self.logger.info("Sample data committed to database.")
         self.btn_commit.setEnabled(False)
         self.line_edit_duplicate.clear()
         self.directory_label.setText("No directory selected")
@@ -138,6 +144,7 @@ class MainWindow(QMainWindow):
         self.video_feed.setPixmap(QPixmap.fromImage(Image))
 
     def _connect_camera(self):
+        self.logger.info("Connecting camera.")
         self.sample_reader = SampleReader(config["camera"], config["base_path"])
         self.btn_scan.clicked.connect(self.scan)
         self.btn_commit.clicked.connect(self.commit)
@@ -145,12 +152,14 @@ class MainWindow(QMainWindow):
 
         self.video_thread.ImageUpdate.connect(self.ImageUpdateSlot)
         self.video_thread.start()
+        self.logger.info("Camera connected.")
 
     def set_duplicate(self):
         self.duplicate = self.line_edit_duplicate.text()
         self.duplicate_flag = True
 
     def scan(self):
+        self.logger.info("Attempting to start QR code reader.")
         if self.sample_reader is None:
             return
 
@@ -160,6 +169,8 @@ class MainWindow(QMainWindow):
                                                     self.file_path if self.file_path is not None else config[
                                                         "base_path"],
                                                     self.duplicate_flag, self.duplicate)
+
+        self.logger.info(f"File path: {file_path}, Sample: {sample}")
 
         if file_path is not None:
             self.file_path_label.setText(str(file_path))
