@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import time
 import sys
+from PyQt5 import QtCore
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +73,10 @@ class MainWindow(QMainWindow):
         interaction_layout.addWidget(self.btn_commit)
 
         returned_data_layout = QHBoxLayout()
-        self.file_path_label = QLabel("No file_path")
-        self.sample_id_label = QLabel("No sample id")
+        self.file_path_label = QLabel("Please scan a sample")
+        self.file_path_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.sample_id_label = QLabel("No sample ID")
+        self.sample_id_label.setAlignment(QtCore.Qt.AlignCenter)
 
         returned_data_layout.addWidget(self.file_path_label)
         returned_data_layout.addWidget(self.sample_id_label)
@@ -82,6 +85,7 @@ class MainWindow(QMainWindow):
         layout.addLayout(self.video_layout)
         layout.addLayout(select_directory_layout)
         layout.addLayout(interaction_layout)
+        layout.addLayout(returned_data_layout)
 
         widget = QWidget()
         widget.setLayout(layout)
@@ -98,10 +102,15 @@ class MainWindow(QMainWindow):
 
         if file_dialog.exec():
             directory_path = file_dialog.selectedFiles()[0]
+
+            if self.file_path is None and self.sample is not None:
+                self.file_path = directory_path
+                self.btn_commit.setEnabled(True)
+            else:
+                self.file_path = directory_path
+
             self.set_label_text(f"Directory: {directory_path}")
             self.directory_label.adjustSize()
-            self.file_path = directory_path
-            self.btn_commit.setEnabled(True)
 
         self.video_thread.resume()
 
@@ -112,8 +121,8 @@ class MainWindow(QMainWindow):
         self.btn_commit.setEnabled(False)
         self.line_edit_duplicate.clear()
         self.directory_label.setText("No directory selected")
-        self.file_path_label.setText("No file path")
-        self.sample_id_label.setText('No sample id')
+        self.file_path_label.setText("Please scan a sample")
+        self.sample_id_label.setText('No sample ID')
         self.duplicate_flag = False
         self.duplicate = None
         self.sample = None
@@ -131,6 +140,7 @@ class MainWindow(QMainWindow):
     def _connect_camera(self):
         self.sample_reader = SampleReader(config["camera"], config["base_path"])
         self.btn_scan.clicked.connect(self.scan)
+        self.btn_commit.clicked.connect(self.commit)
         self.video_thread = VideoThread(self.sample_reader)
 
         self.video_thread.ImageUpdate.connect(self.ImageUpdateSlot)
@@ -153,6 +163,11 @@ class MainWindow(QMainWindow):
 
         if file_path is not None:
             self.file_path_label.setText(str(file_path))
+        else:
+            self.file_path_label.setText("New sample, commit to get file path")
+            if self.file_path is not None:
+                self.btn_commit.setEnabled(True)
+        if sample is not None:
             self.sample_id_label.setText(str(sample))
 
         self.sample = sample
