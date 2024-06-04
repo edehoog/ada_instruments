@@ -24,7 +24,7 @@ class MainWindow(QMainWindow):
 
         self.logger.info("Instantiating sample reader GUI.")
 
-        self.home = r'\\ALFRED\ada-nas'
+        self.sample_reader = None
         self.file_path = None
         self.sample = None
         self.duplicate = None
