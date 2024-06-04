@@ -163,6 +163,7 @@ class MainWindow(QMainWindow):
         if self.sample_reader is None:
             return
 
+        self.btn_commit.setEnabled(True)
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
 
         file_path, sample = self.sample_reader.read(10, 1, True,
