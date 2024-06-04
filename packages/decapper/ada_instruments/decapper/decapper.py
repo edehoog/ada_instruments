@@ -257,6 +257,10 @@ class Decapper:
         self.set_position(460)
         time.sleep(delay)
 
+    def fully_close_gripper(self, delay=1):
+        self.set_position(0)
+        time.sleep(delay)
+
     def rotate_to_uncap(self, delay=1):
         self.ABS_rotation_angle(1000)  # 540
         time.sleep(delay)
