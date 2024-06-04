@@ -4,7 +4,8 @@ from pathlib import Path
 from mysql.connector import Error as MySQLError
 import logging
 import os
-from .db import SampleDB, db_config
+from packages.sample_id_reader.ada_instruments.sample_id_reader.db import SampleDB, db_config
+import threading
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +16,7 @@ class SampleReader:
         self.camera = camera
         self.qcd = None
         self.capture = None
+        self.capture_lock = threading.Lock()
         self.base_path = Path(campaign_directory)
         self.db = SampleDB(**db_config)
         self._initialize()
@@ -27,7 +29,7 @@ class SampleReader:
         self.qcd = cv2.QRCodeDetector()
         self.capture = cv2.VideoCapture(self.camera)
 
-    def read(self, scans, delay, data_path=None, duplicate_flag=False, duplicate=None):
+    def read(self, scans, delay, manual_flag=False, data_path=None, duplicate_flag=False, duplicate=None):
         """
         Reads and decodes QR codes from video frames. This function captures video frames using the initialized video
         capture device and attempts to detect and decode QR codes from each frame. It repeats this process for the
@@ -44,21 +46,25 @@ class SampleReader:
         """
         num = 0
         while num in range(scans):
-            ret, frame = self.capture.read()
+            print("Sample reader waiting for thread lock")
+            with self.capture_lock:
+                print("Sample reader has thread lock")
+                ret, frame = self.capture.read()
+            print("Sample reader released thread lock")
 
             if ret:
                 ret_qr, decoded_info, points, _ = self.qcd.detectAndDecodeMulti(frame)
                 if ret_qr:
                     for s, p in zip(decoded_info, points):
                         if s:
-                            file_path = self.get_file_path(s, data_path, duplicate_flag, duplicate)
+                            file_path = self.get_file_path(s, data_path, manual_flag,  duplicate_flag, duplicate)
                             return file_path, s
 
             time.sleep(delay)
             num += 1
         return None, None
 
-    def get_file_path(self, sample, data_path, duplicate_flag, duplicate):
+    def get_file_path(self, sample, data_path, manual_flag, duplicate_flag, duplicate):
         """
         Retrieve or create a file path for a given sample. This function attempts to fetch a file path from a database
         transaction for the given sample. If the transaction is successful and the result contains at least 3 elements,
@@ -80,15 +86,17 @@ class SampleReader:
             if result is not None and len(result) >= 3:
                 path = Path(result)
             else:
-                path = self._create_sample_entry(f"sample_{sample}", data_path, duplicate_flag, duplicate)
-
+                if not manual_flag:
+                    path = self.create_sample_entry(f"sample_{sample}", data_path, duplicate_flag, duplicate)
+                else:
+                    return None
             self.logger.info(f"Path: {path}")
             return path
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
             return None
 
-    def _create_sample_entry(self, sample, data_path, duplicate_flag, duplicate):
+    def create_sample_entry(self, sample, data_path, duplicate_flag, duplicate):
         """
         Create a sample entry in the specified directory or the current file path directory. This function is
         responsible for creating a new directory entry for a given sample. The sample directory is created within the

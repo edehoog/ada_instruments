@@ -11,3 +11,4 @@ pypng==0.20220715.0
 pywin32==306
 qrcode==7.4.2
 typing_extensions==4.6.3
+PyQt5==5.15.10
