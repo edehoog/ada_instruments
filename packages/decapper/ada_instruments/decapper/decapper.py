@@ -13,6 +13,7 @@ class Decapper:
         self.device = serial.Serial(port="COM3", baudrate=115200, parity=serial.PARITY_NONE, stopbits=serial.STOPBITS_TWO,
                                     bytesize=serial.EIGHTBITS)
         self.initialize()
+        self.speed(10)
         self.logger.info(f"speed (dec) = {int(self.read_speed(), 16)}")
 
     def dec_to_hex(self, dec_val):
