@@ -48,7 +48,6 @@ class Decapper:
         else:
             self.device = Mock()
         self.initialize()
-        self.set_rotation_speed(15)
 
     def dec_to_hex(self, dec_val):
         if dec_val is None:
@@ -298,10 +297,12 @@ class Decapper:
         time.sleep(delay)
 
     def rotate_to_uncap(self, delay=1):
-        self.set_rotation_position(1000)  # 540
+        self.set_rotation_speed(10)
+        self.set_rotation_position(720)  # 540
         time.sleep(delay)
 
     def rotate_to_cap(self, delay=1):
+        self.set_rotation_speed(10)
         self.set_rotation_position(0)
         time.sleep(delay)
 
