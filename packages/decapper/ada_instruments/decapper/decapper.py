@@ -83,7 +83,7 @@ class Decapper:
     def write_command(self, command, data=None):
         # command and data should be serialized binary
         message = command.value + self.dec_to_hex(data)
-        if data == b"":
+        if data is None:
             crc = b""
         else:
             crc = self.calculate_CRC16_modbus(message)
