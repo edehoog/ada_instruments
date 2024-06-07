@@ -48,7 +48,7 @@ class Decapper:
         else:
             self.device = Mock()
         self.initialize()
-        self.set_rotation_speed(10)
+        self.set_rotation_speed(15)
 
     def dec_to_hex(self, dec_val):
         if dec_val is None:
@@ -59,6 +59,7 @@ class Decapper:
         hex_val = hex(dec_val)
         if len(hex_val) == 3:
             hex_string = b'\x00' + bytes.fromhex(hex_val[0] + hex_val[2])
+            # hex_string = b'\x00'+\x0''
             return hex_string
         elif len(hex_val) == 4:
             hex_string = b'\x00' + bytes.fromhex(hex_val[2] + hex_val[3])
@@ -82,7 +83,8 @@ class Decapper:
 
     def write_command(self, command, data=None):
         # command and data should be serialized binary
-        message = command.value + self.dec_to_hex(data)
+        processed_data = self.dec_to_hex(data)
+        message = command.value + processed_data
         if data is None:
             crc = b""
         else:
@@ -313,5 +315,7 @@ class Decapper:
 
 
 if __name__ == '__main__':
+    logging.basicConfig()
+    logger.setLevel("INFO")
     decapper = Decapper(emulate=True)
     decapper.set_gripper_position(500)
