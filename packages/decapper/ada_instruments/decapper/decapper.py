@@ -51,6 +51,8 @@ class Decapper:
         self.set_rotation_speed(10)
 
     def dec_to_hex(self, dec_val):
+        if dec_val is None:
+            return b""
         if dec_val < 0 or dec_val > 1000:
             self.logger.warning("Value must be between 1-1000.")
             return
@@ -80,8 +82,6 @@ class Decapper:
 
     def write_command(self, command, data=None):
         # command and data should be serialized binary
-        if data is None:
-            data = b""
         message = command.value + self.dec_to_hex(data)
         if data == b"":
             crc = b""
