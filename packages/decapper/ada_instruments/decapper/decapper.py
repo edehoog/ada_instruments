@@ -3,6 +3,31 @@ import serial
 import crcmod
 import logging
 from multiprocessing import Process
+from enum import Enum
+
+
+class ModCommands(Enum):
+    initialize = b"\x01\x06\x01\x00\x00\x01\x49\xF6"
+    reinitialize = b"\x01\x06\x01\x00\x00\xA5\x48\x4D"
+    set_gripper_position = b"\x01\x06\x01\x03"
+    read_gripper_position = b"\x01\x03\x02\x02\x00\x01\x75\xF6"
+    set_gripper_speed = b"\x01\x06\x01\x04"
+    read_gripper_speed = b"\x01\x03\x01\x04\x00\x01\xC4\x37"
+    set_gripper_force = b"\x01\x06\x01\x01"
+    read_gripper_force = b"\x01\x03\x01\x01\x00\x01\xD4\x36"
+    set_rotation_angle = b"\x01\x06\x01\x05"
+    read_rotation_angle = b"\x01\x03\x01\x05\x00\x01\x95\xF7"
+    set_rotation_speed = b"\x01\x06\x01\x07"
+    read_rotation_speed = b"\x01\x03\x01\x07\x00\x01\x34\x37"
+    set_rotation_force = b"\x01\x06\x01\x08"
+    read_rotation_force = b"\x01\x03\x01\x07\x00\x01\x34\x37"
+    read_initialization_state = b"\x01\x03\x02\x00\x00\x01\x85\xB2"
+    read_gripper_state = b"\x01\x03\x02\x01\x00\x01\xD4\x72"
+    current_gripper_position = b"\x01\x03\x02\x02\x00\x01\x24\x72"
+    current_rotation_angle = b"\x01\x03\x02\x08\x00\x01\x04\x70"
+    rotating_initialization_feedback = b"\x01\x03\x02\x0A\x00\x01\xA5\xB0"
+    rotating_state_feedback = b"\x01\x03\x02\x08\x00\x01\xF4\x70"
+
 
 logger = logging.getLogger(__name__)
 
