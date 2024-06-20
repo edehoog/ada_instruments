@@ -19,6 +19,14 @@ class SampleReader:
         self.capture_lock = threading.Lock()
         self.base_path = Path(campaign_directory)
         self.db = SampleDB(**db_config)
+
+        self.module_sample_data = {
+            "dosing_station": {"sample": None, "file_path": None},
+            "spraycoater": {"sample": None, "file_path": None},
+            "xrf": {"sample": None, "file_path": None},
+            "shenron": {"sample": None, "file_path": None},
+        }
+
         self._initialize()
 
     def _initialize(self):
@@ -28,6 +36,40 @@ class SampleReader:
         """
         self.qcd = cv2.QRCodeDetector()
         self.capture = cv2.VideoCapture(self.camera)
+
+    def set_module_sample_data(self, modules_data):
+        """
+        Set the values for multiple modules in the module_sample_data dictionary.
+
+        :param modules_data: A dictionary where keys are module names and values are dictionaries
+                             with "sample" and "file_path" keys.
+        """
+        for module_name, data in modules_data.items():
+            if module_name in self.module_sample_data:
+                self.logger.info(f"Setting sample data for {module_name}")
+                print(f"Setting sample data for {module_name}")
+                self.module_sample_data[module_name]["sample"] = data.get("sample")
+                self.module_sample_data[module_name]["file_path"] = data.get("file_path")
+
+                print(self.module_sample_data)
+            else:
+                raise ValueError(f"Module '{module_name}' does not exist in module_sample_data.")
+
+    def get_module_sample_data(self, module_name):
+        """
+        Get the values for a specific module in the module_sample_data dictionary.
+
+        :param module_name: The key for the module to get data for (e.g., "dosing_station").
+        :return: The dictionary with the "sample" and "file_path" for the specified module.
+        """
+        if module_name in self.module_sample_data:
+            module_sample_data = self.module_sample_data[module_name]
+            sample = module_sample_data["sample"]
+            file_path = module_sample_data["file_path"]
+            self.logger.info(f"Sample: {sample}, File path: {file_path}")
+            return self.module_sample_data[module_name]
+        else:
+            raise ValueError(f"Module '{module_name}' does not exist in module_sample_data.")
 
     def read(self, scans, delay, manual_flag=False, data_path=None, duplicate_flag=False, duplicate=None):
         """

@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QPushButton, QLabel, QLineEdit, QHBoxLayout, \
-    QVBoxLayout, QFileDialog, QSizePolicy, QGroupBox
-from PyQt5.QtGui import QIntValidator, QPixmap, QImage
+    QVBoxLayout, QFileDialog, QSizePolicy, QGroupBox, QCheckBox
+from PyQt5.QtGui import QIntValidator, QPixmap, QImage, QIcon
 from packages.sample_id_reader.ada_instruments.sample_id_reader.sample_id_reader import SampleReader
 # from ..sample_id_reader import SampleReader
 # from .config import config
@@ -21,6 +21,8 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super(MainWindow, self).__init__()
         self.logger = logger.getChild(self.__class__.__name__)
+
+        self.setWindowIcon(QIcon('Ada_Logo.jpg'))
 
         self.logger.info("Instantiating sample reader GUI.")
 
@@ -65,6 +67,63 @@ class MainWindow(QMainWindow):
         groupbox_layout.addWidget(self.line_edit_duplicate)
         groupbox_layout.addWidget(self.btn_duplicate)
 
+        module_layout = QHBoxLayout()
+        module_group_box = QGroupBox("Module setup")
+
+        module_selection_layout = QVBoxLayout()
+
+        self.spraycoater_cb = QCheckBox(text="Spraycoater", parent=self)
+        self.dosing_station_cb = QCheckBox(text="Dosing Station", parent=self)
+        self.XRF_cb = QCheckBox(text="XRF", parent=self)
+        self.shenron_cb = QCheckBox(text="Shenron", parent=self)
+
+        module_selection_layout.addWidget(self.spraycoater_cb)
+        module_selection_layout.addWidget(self.dosing_station_cb)
+        module_selection_layout.addWidget(self.XRF_cb)
+        module_selection_layout.addWidget(self.shenron_cb)
+
+        module_sample_layout = QVBoxLayout()
+
+        self.spraycoater_label = QLabel("No sample")
+        self.dosing_station_label = QLabel("No sample")
+        self.XRF_label = QLabel("No sample")
+        self.shenron_label = QLabel("No sample")
+
+        module_sample_layout.addWidget(self.spraycoater_label)
+        module_sample_layout.addWidget(self.dosing_station_label)
+        module_sample_layout.addWidget(self.XRF_label)
+        module_sample_layout.addWidget(self.shenron_label)
+
+        module_file_path_layout = QVBoxLayout()
+
+        self.spraycoater_file_path_label = QLabel("No file path")
+        self.dosing_station_file_path_label = QLabel("No file path")
+        self.XRF_file_path_label = QLabel("No file path")
+        self.shenron_file_path_label = QLabel("No file path")
+
+        module_file_path_layout.addWidget(self.spraycoater_file_path_label)
+        module_file_path_layout.addWidget(self.dosing_station_file_path_label)
+        module_file_path_layout.addWidget(self.XRF_file_path_label)
+        module_file_path_layout.addWidget(self.shenron_file_path_label)
+
+        module_layout.addLayout(module_selection_layout)
+        module_layout.addLayout(module_sample_layout)
+        module_layout.addLayout(module_file_path_layout)
+
+        module_group_box.setLayout(module_layout)
+
+        module_completed_layout = QHBoxLayout()
+
+        module_completed_layout.addWidget(module_group_box)
+
+        warning_layout = QHBoxLayout()
+
+        self.warning_label = QLabel(None)
+        self.warning_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.warning_label.setStyleSheet("color: red; font-size: 11px;")
+
+        warning_layout.addWidget(self.warning_label)
+
         interaction_layout = QHBoxLayout()
 
         self.btn_scan = QPushButton("Scan")
@@ -76,20 +135,12 @@ class MainWindow(QMainWindow):
         interaction_layout.addWidget(self.btn_scan)
         interaction_layout.addWidget(self.btn_commit)
 
-        returned_data_layout = QHBoxLayout()
-        self.file_path_label = QLabel("Please scan a sample")
-        self.file_path_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.sample_id_label = QLabel("No sample ID")
-        self.sample_id_label.setAlignment(QtCore.Qt.AlignCenter)
-
-        returned_data_layout.addWidget(self.file_path_label)
-        returned_data_layout.addWidget(self.sample_id_label)
-
         layout = QVBoxLayout()
         layout.addLayout(self.video_layout)
         layout.addLayout(select_directory_layout)
+        layout.addLayout(module_completed_layout)
+        layout.addLayout(warning_layout)
         layout.addLayout(interaction_layout)
-        layout.addLayout(returned_data_layout)
 
         widget = QWidget()
         widget.setLayout(layout)
@@ -121,14 +172,20 @@ class MainWindow(QMainWindow):
 
     def commit(self):
         self.logger.info("Attempting to commit sample data to database.")
-        self.sample_reader.create_sample_entry(self.sample, self.file_path if self.file_path is not None else config["base_path"],
-                                               self.duplicate_flag, self.duplicate)
+
+        sample = self.sample
+        file_path = self.file_path if self.file_path is not None else config["base_path"]
+        print(file_path)
+
+        self.sample_reader.create_sample_entry(sample, file_path, self.duplicate_flag, self.duplicate)
         self.logger.info("Sample data committed to database.")
+
+        self.update_module_data(sample, file_path)
+
         self.btn_commit.setEnabled(False)
         self.line_edit_duplicate.clear()
+        self.warning_label.setText(None)
         self.directory_label.setText("No directory selected")
-        self.file_path_label.setText("Please scan a sample")
-        self.sample_id_label.setText('No sample ID')
         self.duplicate_flag = False
         self.duplicate = None
         self.sample = None
@@ -163,7 +220,6 @@ class MainWindow(QMainWindow):
         if self.sample_reader is None:
             return
 
-        self.btn_commit.setEnabled(True)
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
 
         file_path, sample = self.sample_reader.read(10, 1, True,
@@ -174,18 +230,47 @@ class MainWindow(QMainWindow):
         self.logger.info(f"File path: {file_path}, Sample: {sample}")
 
         if file_path is not None:
-            self.file_path_label.setText(str(file_path))
+            self.update_module_data(sample, file_path)
         else:
-            self.file_path_label.setText("New sample, commit to get file path")
+            print("Hello from the error")
+            print(self.file_path)
+
             if self.file_path is not None:
+                self.warning_label.setText("New sample ID: commit to database")
                 self.btn_commit.setEnabled(True)
-        if sample is not None:
-            self.sample_id_label.setText(str(sample))
+            else:
+                self.warning_label.setText("New sample ID: select directory and commit to database")
 
         self.sample = sample
         print(file_path)
         print(sample)
         QApplication.restoreOverrideCursor()
+
+    def update_module_data(self, sample, file_path):
+        module_data = {}
+
+        if self.spraycoater_cb.isChecked():
+            module_data["spraycoater"] = {"sample": sample, "file_path": file_path}
+            self.spraycoater_cb.setChecked(False)
+            self.spraycoater_label.setText(f"Sample: {sample}")
+            self.spraycoater_file_path_label.setText(f"File path: {file_path}")
+        if self.dosing_station_cb.isChecked():
+            module_data["dosing_station"] = {"sample": sample, "file_path": file_path}
+            self.dosing_station_cb.setChecked(False)
+            self.dosing_station_label.setText(f"Sample: {sample}")
+            self.dosing_station_file_path_label.setText(f"File path: {file_path}")
+        if self.XRF_cb.isChecked():
+            module_data["xrf"] = {"sample": sample, "file_path": file_path}
+            self.XRF_cb.setChecked(False)
+            self.XRF_label.setText(f"Sample: {sample}")
+            self.XRF_file_path_label.setText(f"File path: {file_path}")
+        if self.shenron_cb.isChecked():
+            module_data["shenron"] = {"sample": sample, "file_path": file_path}
+            self.shenron_cb.setChecked(False)
+            self.shenron_label.setText(f"Sample: {sample}")
+            self.shenron_file_path_label.setText(f"File path: {file_path}")
+
+        self.sample_reader.set_module_sample_data(module_data)
 
 
 class VideoThread(QThread):
