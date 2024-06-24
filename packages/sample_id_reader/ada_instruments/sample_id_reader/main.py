@@ -22,7 +22,7 @@ class MainWindow(QMainWindow):
         super(MainWindow, self).__init__()
         self.logger = logger.getChild(self.__class__.__name__)
 
-        self.setWindowIcon(QIcon('Ada_Logo.jpg'))
+        self.setWindowIcon(QIcon('GUI/Ada_Logo.jpg'))
 
         self.logger.info("Instantiating sample reader GUI.")
 
