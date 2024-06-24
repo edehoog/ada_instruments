@@ -262,8 +262,8 @@ class VideoThread(QThread):
     def run(self):
         while self.ThreadActive:
             if not self.paused:
-                with self.sample_reader.capture_lock:
-                    ret, frame = self.sample_reader.capture.read()
+                # with self.sample_reader.capture_lock:
+                ret, frame = self.sample_reader.capture.read()
                 if ret:
                     Image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                     ConvertToQtFormat = QImage(Image.data, Image.shape[1], Image.shape[0], QImage.Format.Format_RGB888)
