@@ -1,10 +1,10 @@
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QPushButton, QLabel, QLineEdit, QHBoxLayout, \
     QVBoxLayout, QFileDialog, QSizePolicy, QGroupBox, QCheckBox
 from PyQt5.QtGui import QIntValidator, QPixmap, QImage, QIcon
-from .sample_id_reader import SampleReader  # packages.sample_id_reader.ada_instruments.sample_id_reader
+from packages.sample_id_reader.ada_instruments.sample_id_reader.sample_id_reader import SampleReader  #
 # from ..sample_id_reader import SampleReader
 # from .config import config
-from .config import config  # packages.sample_id_reader.ada_instruments.sample_id_reader
+from packages.sample_id_reader.ada_instruments.sample_id_reader.config import config  #
 from PyQt5.QtCore import Qt, pyqtSignal, QThread, QSize
 import logging
 import cv2
@@ -21,7 +21,6 @@ class MainWindow(QMainWindow):
         self.logger = logger.getChild(self.__class__.__name__)
 
         self.setWindowIcon(QIcon('GUI/Ada_Logo.jpg'))
-
         self.logger.info("Instantiating sample reader GUI.")
 
         self.sample_reader = sample_reader
@@ -31,14 +30,16 @@ class MainWindow(QMainWindow):
         self.duplicate_flag = False
 
         self.setWindowTitle("Data Organization")
+        self.initUI()
 
+        self._connect_camera()
+
+    def initUI(self):
         self.video_layout = QVBoxLayout()
         self.video_feed = QLabel()
-
         self.video_layout.addWidget(self.video_feed)
 
         select_directory_layout = QHBoxLayout()
-
         self.groupbox = QGroupBox("Storage data")
         select_directory_layout.addWidget(self.groupbox)
 
@@ -81,7 +82,6 @@ class MainWindow(QMainWindow):
         module_selection_layout.addWidget(self.shenron_cb)
 
         module_sample_layout = QVBoxLayout()
-
         self.spraycoater_label = QLabel("No sample")
         self.dosing_station_label = QLabel("No sample")
         self.XRF_label = QLabel("No sample")
@@ -93,7 +93,6 @@ class MainWindow(QMainWindow):
         module_sample_layout.addWidget(self.shenron_label)
 
         module_file_path_layout = QVBoxLayout()
-
         self.spraycoater_file_path_label = QLabel("No file path")
         self.dosing_station_file_path_label = QLabel("No file path")
         self.XRF_file_path_label = QLabel("No file path")
@@ -107,29 +106,23 @@ class MainWindow(QMainWindow):
         module_layout.addLayout(module_selection_layout)
         module_layout.addLayout(module_sample_layout)
         module_layout.addLayout(module_file_path_layout)
-
         module_group_box.setLayout(module_layout)
 
         module_completed_layout = QHBoxLayout()
-
         module_completed_layout.addWidget(module_group_box)
 
         warning_layout = QHBoxLayout()
-
         self.warning_label = QLabel(None)
-        self.warning_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.warning_label.setAlignment(Qt.AlignCenter)
         self.warning_label.setStyleSheet("color: red; font-size: 11px;")
-
         warning_layout.addWidget(self.warning_label)
 
         interaction_layout = QHBoxLayout()
-
         self.btn_scan = QPushButton("Scan")
         self.btn_scan.setFixedSize(QSize(200, 50))
         self.btn_commit = QPushButton("Commit")
         self.btn_commit.setEnabled(False)
         self.btn_commit.setFixedSize(QSize(200, 50))
-
         interaction_layout.addWidget(self.btn_scan)
         interaction_layout.addWidget(self.btn_commit)
 
@@ -144,8 +137,6 @@ class MainWindow(QMainWindow):
         widget.setLayout(layout)
         self.setCentralWidget(widget)
 
-        self._connect_camera()
-
     def open_file_dialog(self):
         self.video_thread.pause()
         self.logger.info("Video thread paused.")
@@ -156,10 +147,8 @@ class MainWindow(QMainWindow):
 
         if file_dialog.exec():
             directory_path = file_dialog.selectedFiles()[0]
-
             if self.file_path is None and self.sample is not None:
                 self.btn_commit.setEnabled(True)
-
             self.file_path = directory_path
             self.logger.info(f"Directory: {directory_path}")
             self.set_label_text(f"Directory: {directory_path}")
@@ -170,16 +159,11 @@ class MainWindow(QMainWindow):
 
     def commit(self):
         self.logger.info("Attempting to commit sample data to database.")
-
         sample = self.sample
         file_path = self.file_path if self.file_path is not None else config["base_path"]
-        print(file_path)
-
         self.sample_reader.create_sample_entry(sample, file_path, self.duplicate_flag, self.duplicate)
         self.logger.info("Sample data committed to database.")
-
         self.update_module_data(sample, file_path)
-
         self.btn_commit.setEnabled(False)
         self.line_edit_duplicate.clear()
         self.warning_label.setText(None)
@@ -200,14 +184,12 @@ class MainWindow(QMainWindow):
 
     def _connect_camera(self):
         self.logger.info("Connecting camera.")
-
         if self.sample_reader is None:
             self.sample_reader = SampleReader(config["camera"], config["base_path"])
 
         self.btn_scan.clicked.connect(self.scan)
         self.btn_commit.clicked.connect(self.commit)
         self.video_thread = VideoThread(self.sample_reader)
-
         self.video_thread.ImageUpdate.connect(self.ImageUpdateSlot)
         self.video_thread.start()
         self.logger.info("Camera connected.")
@@ -221,21 +203,17 @@ class MainWindow(QMainWindow):
         if self.sample_reader is None:
             return
 
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-
-        file_path, sample = self.sample_reader.read(10, 1, True,
-                                                    self.file_path if self.file_path is not None else config[
-                                                        "base_path"],
-                                                    self.duplicate_flag, self.duplicate)
-
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        file_path, sample = self.sample_reader.read(
+            10, 1, True,
+            self.file_path if self.file_path is not None else config["base_path"],
+            self.duplicate_flag, self.duplicate
+        )
         self.logger.info(f"File path: {file_path}, Sample: {sample}")
 
         if file_path is not None:
             self.update_module_data(sample, file_path)
         else:
-            print("Hello from the error")
-            print(self.file_path)
-
             if self.file_path is not None:
                 self.warning_label.setText("New sample ID: commit to database")
                 self.btn_commit.setEnabled(True)
@@ -243,8 +221,6 @@ class MainWindow(QMainWindow):
                 self.warning_label.setText("New sample ID: select directory and commit to database")
 
         self.sample = sample
-        print(file_path)
-        print(sample)
         QApplication.restoreOverrideCursor()
 
     def update_module_data(self, sample, file_path):
@@ -291,7 +267,7 @@ class VideoThread(QThread):
                 if ret:
                     Image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                     ConvertToQtFormat = QImage(Image.data, Image.shape[1], Image.shape[0], QImage.Format.Format_RGB888)
-                    Pic = ConvertToQtFormat.scaled(640, 480, Qt.AspectRatioMode.KeepAspectRatio)
+                    Pic = ConvertToQtFormat.scaled(640, 480, Qt.KeepAspectRatio)
                     self.ImageUpdate.emit(Pic)
                 time.sleep(0.05)
 
