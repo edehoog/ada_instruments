@@ -4,11 +4,9 @@ from PyQt5.QtGui import QIntValidator, QPixmap, QImage, QIcon
 from .sample_id_reader import SampleReader  # packages.sample_id_reader.ada_instruments.sample_id_reader
 # from ..sample_id_reader import SampleReader
 # from .config import config
-from .GUI.config import config  # packages.sample_id_reader.ada_instruments.sample_id_reader
+from .config import config  # packages.sample_id_reader.ada_instruments.sample_id_reader
 from PyQt5.QtCore import Qt, pyqtSignal, QThread, QSize
 import logging
-from datetime import datetime
-from pathlib import Path
 import cv2
 import time
 import sys
