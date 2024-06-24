@@ -8,7 +8,7 @@ with open('README.md', 'r') as in_file:
 
 setup(
    name=NAME,
-   version='0.3.8',
+   version='0.3.9',
    description='A module used for generating unique QR codes and reading them.',
    long_description=long_description,
    author='Elija de Hoog',

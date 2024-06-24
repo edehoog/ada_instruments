@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, sample_reader=None):
         super(MainWindow, self).__init__()
         self.logger = logger.getChild(self.__class__.__name__)
 
@@ -26,7 +26,7 @@ class MainWindow(QMainWindow):
 
         self.logger.info("Instantiating sample reader GUI.")
 
-        self.sample_reader = None
+        self.sample_reader = sample_reader
         self.file_path = None
         self.sample = None
         self.duplicate = None
@@ -202,7 +202,10 @@ class MainWindow(QMainWindow):
 
     def _connect_camera(self):
         self.logger.info("Connecting camera.")
-        self.sample_reader = SampleReader(config["camera"], config["base_path"])
+
+        if self.sample_reader is None:
+            self.sample_reader = SampleReader(config["camera"], config["base_path"])
+
         self.btn_scan.clicked.connect(self.scan)
         self.btn_commit.clicked.connect(self.commit)
         self.video_thread = VideoThread(self.sample_reader)
