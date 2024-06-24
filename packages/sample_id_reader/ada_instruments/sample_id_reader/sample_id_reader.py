@@ -106,6 +106,13 @@ class SampleReader:
             num += 1
         return None, None
 
+    def get_frame(self):
+        with self.capture_lock:
+            print("Sample reader has thread lock")
+            ret, frame = self.capture.read()
+        print("Sample reader released thread lock")
+        return ret, frame
+
     def get_file_path(self, sample, data_path, manual_flag, duplicate_flag, duplicate):
         """
         Retrieve or create a file path for a given sample. This function attempts to fetch a file path from a database
