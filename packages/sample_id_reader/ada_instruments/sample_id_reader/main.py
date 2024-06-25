@@ -270,7 +270,7 @@ class VideoThread(QThread):
                     ConvertToQtFormat = QImage(Image.data, Image.shape[1], Image.shape[0], QImage.Format.Format_RGB888)
                     Pic = ConvertToQtFormat.scaled(640, 480, Qt.KeepAspectRatio)
                     self.ImageUpdate.emit(Pic)
-                time.sleep(0.5)
+                time.sleep(0.075)
 
     def pause(self):
         self.paused = True
