@@ -201,9 +201,11 @@ class MainWindow(QMainWindow):
     def scan(self):
         self.logger.info("Attempting to start QR code reader.")
         if self.sample_reader is None:
+            self.logger.info("Sample reader object is not instantiated.")
             return
 
         QApplication.setOverrideCursor(Qt.WaitCursor)
+        self.logger.info("Setting override cursor.")
         file_path, sample = self.sample_reader.read(
             10, 1, True,
             self.file_path if self.file_path is not None else config["base_path"],
@@ -268,7 +270,7 @@ class VideoThread(QThread):
                     ConvertToQtFormat = QImage(Image.data, Image.shape[1], Image.shape[0], QImage.Format.Format_RGB888)
                     Pic = ConvertToQtFormat.scaled(640, 480, Qt.KeepAspectRatio)
                     self.ImageUpdate.emit(Pic)
-                time.sleep(0.05)
+                time.sleep(0.1)
 
     def pause(self):
         self.paused = True
