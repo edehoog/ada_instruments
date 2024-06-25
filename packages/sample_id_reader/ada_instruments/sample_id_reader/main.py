@@ -1,10 +1,10 @@
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QPushButton, QLabel, QLineEdit, QHBoxLayout, \
     QVBoxLayout, QFileDialog, QSizePolicy, QGroupBox, QCheckBox
 from PyQt5.QtGui import QIntValidator, QPixmap, QImage, QIcon
-from .sample_id_reader import SampleReader  # packages.sample_id_reader.ada_instruments.sample_id_reader
+from packages.sample_id_reader.ada_instruments.sample_id_reader.sample_id_reader import SampleReader  #
 # from ..sample_id_reader import SampleReader
 # from .config import config
-from .config import config  # packages.sample_id_reader.ada_instruments.sample_id_reader
+from packages.sample_id_reader.ada_instruments.sample_id_reader.config import config  #
 from PyQt5.QtCore import Qt, pyqtSignal, QThread, QSize
 import logging
 import cv2
@@ -138,7 +138,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(widget)
 
     def open_file_dialog(self):
-        self.video_thread.pause()
+        # self.video_thread.pause()
         self.logger.info("Video thread paused.")
 
         file_dialog = QFileDialog(self)
@@ -154,7 +154,7 @@ class MainWindow(QMainWindow):
             self.set_label_text(f"Directory: {directory_path}")
             self.directory_label.adjustSize()
 
-        self.video_thread.resume()
+        # self.video_thread.resume()
         self.logger.info("Video thread resumed.")
 
     def commit(self):
@@ -189,9 +189,9 @@ class MainWindow(QMainWindow):
 
         self.btn_scan.clicked.connect(self.scan)
         self.btn_commit.clicked.connect(self.commit)
-        self.video_thread = VideoThread(self.sample_reader)
-        self.video_thread.ImageUpdate.connect(self.ImageUpdateSlot)
-        self.video_thread.start()
+        # self.video_thread = VideoThread(self.sample_reader)
+        # self.video_thread.ImageUpdate.connect(self.ImageUpdateSlot)
+        # self.video_thread.start()
         self.logger.info("Camera connected.")
 
     def set_duplicate(self):
@@ -252,35 +252,35 @@ class MainWindow(QMainWindow):
         self.sample_reader.set_module_sample_data(module_data)
 
 
-class VideoThread(QThread):
-    ImageUpdate = pyqtSignal(QImage)
-
-    def __init__(self, sample_reader):
-        super(VideoThread, self).__init__()
-        self.ThreadActive = True
-        self.sample_reader = sample_reader
-        self.paused = False
-
-    def run(self):
-        while self.ThreadActive:
-            if not self.paused:
-                ret, frame = self.sample_reader.get_frame()
-                if ret:
-                    Image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                    ConvertToQtFormat = QImage(Image.data, Image.shape[1], Image.shape[0], QImage.Format.Format_RGB888)
-                    Pic = ConvertToQtFormat.scaled(640, 480, Qt.KeepAspectRatio)
-                    self.ImageUpdate.emit(Pic)
-                time.sleep(0.075)
-
-    def pause(self):
-        self.paused = True
-
-    def resume(self):
-        self.paused = False
-
-    def stop(self):
-        self.ThreadActive = False
-        self.quit()
+# class VideoThread(QThread):
+#     ImageUpdate = pyqtSignal(QImage)
+#
+#     def __init__(self, sample_reader):
+#         super(VideoThread, self).__init__()
+#         self.ThreadActive = True
+#         self.sample_reader = sample_reader
+#         self.paused = False
+#
+#     def run(self):
+#         while self.ThreadActive:
+#             if not self.paused:
+#                 ret, frame = self.sample_reader.get_frame()
+#                 if ret:
+#                     Image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+#                     ConvertToQtFormat = QImage(Image.data, Image.shape[1], Image.shape[0], QImage.Format.Format_RGB888)
+#                     Pic = ConvertToQtFormat.scaled(640, 480, Qt.KeepAspectRatio)
+#                     self.ImageUpdate.emit(Pic)
+#                 time.sleep(0.075)
+#
+#     def pause(self):
+#         self.paused = True
+#
+#     def resume(self):
+#         self.paused = False
+#
+#     def stop(self):
+#         self.ThreadActive = False
+#         self.quit()
 
 
 if __name__ == "__main__":
