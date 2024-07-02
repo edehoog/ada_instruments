@@ -160,7 +160,7 @@ class MainWindow(QMainWindow):
     def commit(self):
         self.logger.info("Attempting to commit sample data to database.")
         sample = self.sample
-        file_path = self.file_path if self.file_path is not None else config["base_path"]
+        file_path = str(self.file_path if self.file_path is not None else config["base_path"])
         self.sample_reader.create_sample_entry(sample, file_path, self.duplicate_flag, self.duplicate)
         self.logger.info("Sample data committed to database.")
         self.update_module_data(sample, file_path)
@@ -208,13 +208,13 @@ class MainWindow(QMainWindow):
         self.logger.info("Setting override cursor.")
         file_path, sample = self.sample_reader.read(
             10, 1, True,
-            self.file_path if self.file_path is not None else config["base_path"],
+            str(self.file_path if self.file_path is not None else str(config["base_path"])),
             self.duplicate_flag, self.duplicate
         )
         self.logger.info(f"File path: {file_path}, Sample: {sample}")
 
         if file_path is not None:
-            self.update_module_data(sample, file_path)
+            self.update_module_data(sample, str(file_path))
         else:
             if self.file_path is not None:
                 self.warning_label.setText("New sample ID: commit to database")
