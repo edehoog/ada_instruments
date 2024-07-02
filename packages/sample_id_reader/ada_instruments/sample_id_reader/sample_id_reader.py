@@ -100,7 +100,7 @@ class SampleReader:
                     for s, p in zip(decoded_info, points):
                         if s:
                             file_path = self.get_file_path(s, data_path, manual_flag,  duplicate_flag, duplicate)
-                            return file_path, s
+                            return str(file_path), s
 
             time.sleep(delay)
             num += 1
@@ -140,7 +140,7 @@ class SampleReader:
                 else:
                     return None
             self.logger.info(f"Path: {path}")
-            return path
+            return str(path)
         except MySQLError as e:
             self.logger.error(f"MySQL error: {e}")
             return None
