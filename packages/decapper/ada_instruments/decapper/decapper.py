@@ -306,6 +306,11 @@ class Decapper:
         self.set_rotation_position(0)
         time.sleep(delay)
 
+    def rotate_to_tighten(self, delay=1):
+        self.set_rotation_speed(10)
+        self.set_rotation_position(-45)
+        time.sleep(delay)
+
     def uncap(self):
         self.close_gripper()
         self.rotate_to_uncap()
