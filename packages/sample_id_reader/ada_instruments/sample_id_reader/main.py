@@ -216,9 +216,11 @@ class MainWindow(QMainWindow):
         if file_path is not None:
             self.update_module_data(sample, str(file_path))
         else:
-            if self.file_path is not None:
+            if self.file_path is not None and sample is not None:
                 self.warning_label.setText("New sample ID: commit to database")
                 self.btn_commit.setEnabled(True)
+            elif sample is None:
+                self.warning_label.setText("No sample scanned")
             else:
                 self.warning_label.setText("New sample ID: select directory and commit to database")
 
