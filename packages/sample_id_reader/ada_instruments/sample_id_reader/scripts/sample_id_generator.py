@@ -70,25 +70,25 @@ class SampleIDGenerator:
         sorted_qrcodes = sorted(qrcodes, key=lambda x: int(x.split(".")[0]))
         pdf.add_page()
         qr_code_size = 19
-        counter = 4
+        counter = 9
         qrcode = 0
 
         for i in range(0, 14):
             for j in range(0, 10):
-                offset = 6 + (qr_code_size + 1.25) * i
+                offset = 1.5 + (qr_code_size + 0.5) * i
                 qrcode_path = join(self.qrcodes_path, sorted_qrcodes[qrcode])
                 pdf.image(qrcode_path, counter, offset, qr_code_size, qr_code_size)
                 pdf.set_xy(counter, offset + qr_code_size - 4)
                 pdf.cell(20, 7, sorted_qrcodes[qrcode].strip(".png"), 0, 1, align="C")
                 os.remove(qrcode_path)
-                counter += qr_code_size + 1.3
+                counter += qr_code_size + 0.8
                 qrcode += 1
-            counter = 4
+            counter = 9
 
         pdf.output(self.unique_file_name, "F")
 
 
 if __name__ == "__main__":
-    sidg = SampleIDGenerator(sample_data="C:/Users/Elija/Python/sample_id/sample_data.json",
-                             qrcode_path='/scripts/qrcodes')
+    sidg = SampleIDGenerator(sample_data="C:/Users/User/PycharmProjects/ada_instruments/packages/sample_id_reader/ada_instruments/sample_id_reader/scripts/sample_data.json",
+                             qrcode_path="C:/Users/User/PycharmProjects/ada_instruments/packages/sample_id_reader/ada_instruments/sample_id_reader/scripts/qrcodes")
     sidg.generate_sample_ids()
