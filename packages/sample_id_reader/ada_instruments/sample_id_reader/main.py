@@ -1,15 +1,12 @@
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QPushButton, QLabel, QLineEdit, QHBoxLayout, \
     QVBoxLayout, QFileDialog, QSizePolicy, QGroupBox, QCheckBox
 from PyQt5.QtGui import QIntValidator, QPixmap, QImage, QIcon
-from .sample_id_reader import \
-    SampleReader  # packages.sample_id_reader.ada_instruments.sample_id_reader.sample_id_reader
-from .config import config  # .config import config
+from .sample_id_reader import SampleReader
+from .config import config
 from PyQt5.QtCore import Qt, pyqtSignal, QThread, QSize
 import logging
 import cv2
 import time
-import sys
-from PyQt5 import QtCore
 
 logger = logging.getLogger(__name__)
 
@@ -282,10 +279,3 @@ class VideoThread(QThread):
     def stop(self):
         self.ThreadActive = False
         self.quit()
-
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    window = MainWindow()
-    window.show()
-    sys.exit(app.exec())
