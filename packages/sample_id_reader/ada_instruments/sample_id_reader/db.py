@@ -100,5 +100,5 @@ if __name__ == "__main__":
     db = SampleDB(**db_config)
     # result = db.fetchone_transaction(0)
     # db.commit_transaction(1000, "test", False)
-    db.commit_transaction(1001, "test", True, 1000)
+    db.execute_query("CREATE TABLE samples (id INT PRIMARY KEY, duplicate INT, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP, path VARCHAR(255) NOT NULL, FOREIGN KEY (duplicate) REFERENCES samples(id));")
     db.close_connection()
