@@ -207,10 +207,10 @@ class MainWindow(QMainWindow):
             str(self.file_path if self.file_path is not None else str(config["base_path"])),
             self.duplicate_flag, self.duplicate
         )
-        if sample is "None":
+        if sample == "None":
             sample = None
 
-        if file_path is "None":
+        if file_path == "None":
             file_path = None
 
         self.logger.info(f"File path: {file_path}, Sample: {sample}")
