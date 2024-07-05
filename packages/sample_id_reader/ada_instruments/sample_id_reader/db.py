@@ -1,5 +1,8 @@
 import mysql.connector
 from mysql.connector import Error as MySQLError
+import logging
+
+logger = logging.getLogger(__name__)
 
 db_config = {
     'host': 'CHRONOS',
@@ -11,6 +14,7 @@ db_config = {
 
 class SampleDB:
     def __init__(self, **config):
+        self.logger = logger.getChild(self.__class__.__name__)
         self.db = None
         self.cursor = None
         self._connect_to_db(**config)
@@ -23,7 +27,7 @@ class SampleDB:
             self.db = mysql.connector.connect(**config)
             self.cursor = self.db.cursor()
         except MySQLError as e:
-            print(f"MySQL connection error: {e}")
+            self.logger.error(f"MySQL connection error: {e}")
             raise
 
     def drop_table(self, table_name):
@@ -37,7 +41,7 @@ class SampleDB:
         try:
             self.cursor.execute(command)
         except MySQLError as e:
-            print(f"MySQL error: {e}")
+            self.logger.error(f"MySQL error: {e}")
             raise
 
     def commit_transaction(self, id: int, path: str, duplicate_flag: bool, duplicate=None):
@@ -63,9 +67,9 @@ class SampleDB:
                 self.db.commit()
         except MySQLError as e:
             if e.errno == 1062:
-                print(f"Duplicate entry error: Entry with id {id} already exists.")
+                self.logger.error(f"Duplicate entry error: Entry with id {id} already exists.")
             else:
-                print("MySQL error: {}".format(e))
+                self.logger.error("MySQL error: {}".format(e))
             self.db.rollback()
 
     def fetchone_transaction(self, id: int):
@@ -83,7 +87,7 @@ class SampleDB:
             if result is not None:
                 return result[3]
         except MySQLError as e:
-            print("MySQL error: {}".format(e))
+            self.logger.error("MySQL error: {}".format(e))
             raise
 
     def close_connection(self):
