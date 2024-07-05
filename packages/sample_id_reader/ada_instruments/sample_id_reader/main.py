@@ -220,7 +220,6 @@ class MainWindow(QMainWindow):
             else:
                 self.warning_label.setText("No sample scanned")
 
-
         self.sample = sample
         QApplication.restoreOverrideCursor()
 
