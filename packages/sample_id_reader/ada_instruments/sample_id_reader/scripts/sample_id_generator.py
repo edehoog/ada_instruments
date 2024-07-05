@@ -4,6 +4,7 @@ import os
 from os.path import isfile, join
 import datetime
 import json
+from pathlib import Path
 
 
 class SampleIDGenerator:
@@ -36,7 +37,7 @@ class SampleIDGenerator:
 
         for sample_id in range(self.stored_value, updated_value):
             img = self._generate_qr_code(sample_id)
-            img.save('qrcodes/{0}.png'.format(sample_id))
+            img.save(f'qrcodes/{sample_id}.png')
 
         self.unique_file_name = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".pdf"
 
@@ -76,11 +77,11 @@ class SampleIDGenerator:
         for i in range(0, 14):
             for j in range(0, 10):
                 offset = 1.5 + (qr_code_size + 0.5) * i
-                qrcode_path = join(self.qrcodes_path, sorted_qrcodes[qrcode])
+                qrcode_path = str(self.qrcodes_path / sorted_qrcodes[qrcode])
                 pdf.image(qrcode_path, counter, offset, qr_code_size, qr_code_size)
                 pdf.set_xy(counter, offset + qr_code_size - 4)
                 pdf.cell(20, 7, sorted_qrcodes[qrcode].strip(".png"), 0, 1, align="C")
-                os.remove(qrcode_path)
+                os.remove(str(qrcode_path))
                 counter += qr_code_size + 0.8
                 qrcode += 1
             counter = 9
@@ -89,6 +90,8 @@ class SampleIDGenerator:
 
 
 if __name__ == "__main__":
-    sidg = SampleIDGenerator(sample_data="C:/Users/User/PycharmProjects/ada_instruments/packages/sample_id_reader/ada_instruments/sample_id_reader/scripts/sample_data.json",
-                             qrcode_path="C:/Users/User/PycharmProjects/ada_instruments/packages/sample_id_reader/ada_instruments/sample_id_reader/scripts/qrcodes")
+    cwd = Path.cwd()
+    sample_data_path = cwd / "sample_data.json"
+    qrcode_path = cwd / "qrcodes"
+    sidg = SampleIDGenerator(sample_data=sample_data_path, qrcode_path=qrcode_path)
     sidg.generate_sample_ids()
