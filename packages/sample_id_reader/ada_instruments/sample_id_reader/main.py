@@ -215,10 +215,11 @@ class MainWindow(QMainWindow):
             if self.file_path is not None and sample is not None:
                 self.warning_label.setText("New sample ID: commit to database")
                 self.btn_commit.setEnabled(True)
-            elif self.file_path is not None and sample is None:
-                self.warning_label.setText("No sample scanned")
-            else:
+            elif self.file_path is None and sample is not None:
                 self.warning_label.setText("New sample ID: select directory and commit to database")
+            else:
+                self.warning_label.setText("No sample scanned")
+
 
         self.sample = sample
         QApplication.restoreOverrideCursor()
