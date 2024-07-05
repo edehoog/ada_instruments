@@ -47,11 +47,8 @@ class SampleReader:
         for module_name, data in modules_data.items():
             if module_name in self.module_sample_data:
                 self.logger.info(f"Setting sample data for {module_name}")
-                print(f"Setting sample data for {module_name}")
                 self.module_sample_data[module_name]["sample"] = data.get("sample")
                 self.module_sample_data[module_name]["file_path"] = data.get("file_path")
-
-                print(self.module_sample_data)
             else:
                 raise ValueError(f"Module '{module_name}' does not exist in module_sample_data.")
 
@@ -88,11 +85,8 @@ class SampleReader:
         """
         num = 0
         while num in range(scans):
-            print("Sample reader waiting for thread lock")
             with self.capture_lock:
-                print("Sample reader has thread lock")
                 ret, frame = self.capture.read()
-            print("Sample reader released thread lock")
 
             if ret:
                 ret_qr, decoded_info, points, _ = self.qcd.detectAndDecodeMulti(frame)
@@ -108,9 +102,7 @@ class SampleReader:
 
     def get_frame(self):
         with self.capture_lock:
-            print("Sample reader has thread lock")
             ret, frame = self.capture.read()
-        print("Sample reader released thread lock")
         return ret, frame
 
     def get_file_path(self, sample, data_path, manual_flag, duplicate_flag, duplicate):
