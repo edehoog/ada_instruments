@@ -92,6 +92,7 @@ class MTXPRBalance:
         """
         Sends a service request to the XPR balance.
 
+
         :param service: The type of service being requested.
         :param method_name: The name of the exact service being requested.
         :param args: Arguments to pass to the balance alongside the service request.
